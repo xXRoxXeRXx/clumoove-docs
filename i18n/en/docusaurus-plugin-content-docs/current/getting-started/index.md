@@ -6,13 +6,13 @@ sidebar_position: 1
 
 # Welcome to Clumoove Documentation
 
-**Clumoove** is a self-hosted, open-source platform for high-performance cloud migrations, two-way synchronizations, and automated backups across diverse storage providers (Nextcloud, S3, Google Drive, OneDrive Personal, Dropbox, HiDrive, Immich, WebDAV, SMB/SFTP, and local storage).
+**Clumoove** is a self-hosted, open-source platform for high-performance cloud migrations and two-way synchronizations across diverse storage providers (Nextcloud, OpenCloud, WebDAV, S3, Google Drive, OneDrive Personal, Dropbox, HiDrive, MagentaCLOUD, Immich, Seafile, MEGA, SMB/SFTP, FTPS, and local storage).
 
 :::note Key Features
-- **Multi-Provider Support**: Seamless migrations between cloud and on-premise storages.
-- **Durable Transfer Queue**: Resilient PostgreSQL-backed queue (`SKIP LOCKED`).
-- **Cryptographic Hash Verification**: 3-way checksum verification (SHA-1, MD5, SHA-256) post-migration.
-- **High Security**: End-to-end AES-256-GCM credential encryption, SSRF guards & 2FA/TOTP support.
+- **Multi-Provider Support**: Seamless migration between cloud and on-premise storages (16 whitelisted providers).
+- **Durable Transfer Queue**: Resilient PostgreSQL-backed task queue (`SELECT … FOR UPDATE SKIP LOCKED`).
+- **Cryptographic Hash Verification**: 3-way checksum verification (SHA-1, MD5, SHA-256, QuickXor) after every transfer, with file size fallbacks.
+- **High Security**: AES-256-GCM credential encryption, SSRF protection, 2FA/TOTP, and role-based administration.
 :::
 
 ## Quick Navigation

@@ -31,15 +31,19 @@ Klicke unten auf **Submit**, um die Änderungen zu speichern.
 ### Schritt 3: Redirect URI eintragen & Keys kopieren
 1. Gehe zurück zum Reiter **Settings**.
 2. Scrolle zu **OAuth 2 > Redirect URIs**.
-3. Füge `http://localhost:8001/api/oauth/callback` (bzw. deine Produktions-URL) hinzu und klicke auf **Add**.
+3. Füge deine Clumoove-Redirect-URI hinzu (z. B. `http://localhost:8001/api/oauth/callback` lokal bzw. `https://your-domain.com/api/oauth/callback` in der Produktion) und klicke auf **Add**.
 4. Kopiere **App key** und **App secret**.
 
-### Schritt 4: Umgebungsvariablen in Clumoove setzen
+### Schritt 4: Client Credentials in Clumoove hinterlegen
 
-```env
-DROPBOX_CLIENT_ID=dein-app-key
-DROPBOX_CLIENT_SECRET=dein-app-secret
-```
+Die OAuth-Credentials werden **nicht** über Umgebungsvariablen konfiguriert. Ein Administrator trägt sie in der Web-Oberfläche ein:
+
+1. Navigiere als Administrator zu **Administration → System → OAuth-Anbieter**.
+2. Wähle die Karte **Dropbox**.
+3. Trage **App Key** in das Feld *Client ID* und **App Secret** in das Feld *Client Secret* ein.
+4. Klicke auf **Speichern**. Die Credentials werden mit AES-256-GCM verschlüsselt in der Datenbank abgelegt.
+
+Die Redirect-URI wird in derselben Ansicht schreibgeschützt angezeigt und entspricht immer `<schema>://<host>/api/oauth/callback`.
 
 ---
 
@@ -47,4 +51,4 @@ DROPBOX_CLIENT_SECRET=dein-app-secret
 
 1. Klicke in Clumoove auf **Verbindung hinzufügen > Dropbox**.
 2. Klicke auf **Mit Dropbox verbinden**.
-3. Autorisierte den Zugriff im geöffneten Fenster.
+3. Autorisiere den Zugriff im geöffneten Fenster.

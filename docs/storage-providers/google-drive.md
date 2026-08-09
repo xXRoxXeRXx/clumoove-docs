@@ -27,7 +27,7 @@ Navigiere zu **APIs & Dienste > Bibliothek** und aktiviere folgende APIs:
 1. Gehe zu **APIs & Dienste > OAuth-Zustimmungsbildschirm**.
 2. Wähle **Extern** (oder Intern für Google Workspace) und klicke auf **Erstellen**.
 3. Gib den Anwendungsnamen (`Clumoove`) und eine Nutzer-Support-E-Mail ein.
-4. Füge im Schritt **Bereichtigungen (Scopes)** folgende Scopes hinzu:
+4. Füge im Schritt **Berechtigungen (Scopes)** folgende Scopes hinzu:
    - `https://www.googleapis.com/auth/drive.file`
    - `https://www.googleapis.com/auth/calendar`
    - `https://www.googleapis.com/auth/contacts`
@@ -40,12 +40,16 @@ Navigiere zu **APIs & Dienste > Bibliothek** und aktiviere folgende APIs:
    `http://localhost:8001/api/oauth/callback` (bzw. deine Server-Domain `https://your-domain.com/api/oauth/callback`).
 5. Klicke auf **Erstellen** und kopiere **Client-ID** und **Client-Geheimnis**.
 
-### Schritt 5: Umgebungsvariablen in Clumoove setzen
+### Schritt 5: Client Credentials in Clumoove hinterlegen
 
-```env
-GOOGLE_CLIENT_ID=deine-client-id.apps.googleusercontent.com
-GOOGLE_CLIENT_SECRET=GOCSPX-dein-client-secret
-```
+Die OAuth-Credentials werden **nicht** über Umgebungsvariablen konfiguriert. Ein Administrator trägt sie in der Web-Oberfläche ein:
+
+1. Navigiere als Administrator zu **Administration → System → OAuth-Anbieter**.
+2. Wähle die Karte **Google Drive**.
+3. Trage die **Client-ID** und das **Client-Geheimnis** in die entsprechenden Felder ein.
+4. Klicke auf **Speichern**. Die Credentials werden mit AES-256-GCM verschlüsselt in der Datenbank abgelegt.
+
+Die Redirect-URI wird in derselben Ansicht schreibgeschützt angezeigt und entspricht immer `<schema>://<host>/api/oauth/callback`.
 
 ---
 

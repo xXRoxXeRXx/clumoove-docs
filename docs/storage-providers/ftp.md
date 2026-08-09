@@ -1,29 +1,29 @@
 ---
 id: ftp
-title: FTPS & FTP Netzwerkspeicher
-sidebar_position: 11
+title: FTPS Netzwerkspeicher
+sidebar_position: 13
 ---
 
-# FTPS & FTP Netzwerkspeicher
+# FTPS Netzwerkspeicher
 
 Clumoove unterstützt Datei-Migrationen und Synchronisationen von und zu **FTPS-Servern** (FTP über TLS/SSL).
 
 :::warning Nur sichere FTPS-Verbindungen
-Aus Sicherheitsgründen unterstützt Clumoove **ausschließlich verschlüsselte FTPS-Verbindungen** (explizites oder implizites TLS). Unverschlüsseltes Plain-FTP ohne TLS wird strikt abgelehnt.
+Aus Sicherheitsgründen unterstützt Clumoove **ausschließlich verschlüsselte FTPS-Verbindungen** (explizites oder implizites TLS). Unverschlüsseltes Plain-FTP ohne TLS wird strikt abgewiesen. URL-UserInfo (`user:pass@` in der URL) wird nicht akzeptiert.
 :::
 
 ## Unterstützte Verbindungstypen
 
 1. **Explizites TLS (FTP-ES / FTPS)**:
-   - **URL-Format**: `ftp://host:21?tls=explicit` (oder benutzerdefinierter Port, z. B. `ftp://sftp.example.com:2121?tls=explicit`)
+   - **URL-Format**: `ftp://host:21?tls=explicit` (oder benutzerdefinierter Port, z. B. `ftp://ftp.example.com:2121?tls=explicit`)
    - **Verhalten**: Baut zunächst eine Standard-FTP-Verbindung auf und schaltet per `AUTH TLS` sofort auf TLS-Verschlüsselung um.
 2. **Implizites TLS (FTPS)**:
-   - **URL-Format**: `ftps://host:990` (oder benutzerdefinierter Port, z. B. `ftps://sftp.example.com:990`)
+   - **URL-Format**: `ftps://host:990` (oder benutzerdefinierter Port, z. B. `ftps://ftp.example.com:990`)
    - **Verhalten**: Die Verbindung wird ab dem ersten Byte über TLS verschlüsselt.
 
 ## Verbindungseinstellungen in Clumoove
 
-Wähle **Verbindung hinzufügen > FTPS / FTP**:
+Wähle **Verbindung hinzufügen > FTPS**:
 
 | Formularfeld | Beschreibung | Beispiel |
 |---|---|---|
@@ -35,8 +35,7 @@ Wähle **Verbindung hinzufügen > FTPS / FTP**:
 
 ## Sicherheits- & Netzwerk-Features
 
-- **Egress-Dialer & DNS-Rebinding-Schutz**: Passive Datenverbindungen (PASV / EPSV) nutzen ausschließlich die angekündigten Ports mit dem validierten Hostnamen, um Rebinding-Angriffe zu verhindern.
-- **TLS-Zertifikatsprüfung**: Der TLS-Handshake erzwingt TLS 1.2+ und nutzt die Server-SNI-Prüfung gegen die angegebene Domain.
-- **Integritätsprüfung**: Da FTP kein portable, standardisiertes Prüfsummenverfahren (Hash) bietet, erfolgt die Verifizierung nach dem Upload über den **Dateigrößen-Abgleich** (`VerificationSizeOnly`).
-- **Atomares Überschreiben**: Dateien werden bei `OVERWRITE` über temporäre Dateien hochgeladen und anschließend atomar umbenannt.
+- **Egress-Dialer & DNS-Rebinding-Schutz**: Passive Datenverbindungen (PASV / EPSV) nutzen den DNS-rebinding-sicheren Egress-Dialer. EPSV wird bevorzugt; PASV verwendet ausschließlich den validierten Kontroll-Host mit dem angekündigten Port, nie die angekündigte Adresse. Standard-CA-Validierung mit Hostname/SNI; Zertifikats-Bypasses oder eigene CAs sind nicht erlaubt.
+- **Integritätsprüfung**: Da FTP kein portable, standardisiertes Prüfsummenverfahren (Hash) bietet, erfolgt die Verifizierung nach dem Upload über den **Dateigrößen-Abgleich** (`size_only`).
+- **Atomares Überschreiben**: unterstützt (`OVERWRITE` via temporärer Datei und atomarer Umbenennung).
 - **Ressourcen-Typen**: Es werden ausschließlich **Dateien** unterstützt (`files`). Kalender und Kontakte sind nicht verfügbar.

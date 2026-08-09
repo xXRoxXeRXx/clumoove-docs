@@ -1,29 +1,29 @@
 ---
 id: ftp
-title: FTPS & FTP Network Storage
-sidebar_position: 11
+title: FTPS Network Storage
+sidebar_position: 13
 ---
 
-# FTPS & FTP Network Storage
+# FTPS Network Storage
 
 Clumoove supports file migrations and synchronizations to and from **FTPS servers** (FTP over TLS/SSL).
 
 :::warning Encrypted FTPS Connections Only
-For security reasons, Clumoove **exclusively supports encrypted FTPS connections** (explicit or implicit TLS). Plain unencrypted FTP without TLS is strictly rejected.
+For security reasons, Clumoove **exclusively supports encrypted FTPS connections** (explicit or implicit TLS). Plain unencrypted FTP without TLS is strictly rejected. URL UserInfo (`user:pass@` inside the URL) is not accepted.
 :::
 
 ## Supported Connection Types
 
 1. **Explicit TLS (FTP-ES / FTPS)**:
-   - **URL Format**: `ftp://host:21?tls=explicit` (or custom port, e.g., `ftp://sftp.example.com:2121?tls=explicit`)
+   - **URL Format**: `ftp://host:21?tls=explicit` (or custom port, e.g., `ftp://ftp.example.com:2121?tls=explicit`)
    - **Behavior**: Establishes a standard FTP control channel and upgrades immediately to TLS encryption via `AUTH TLS`.
 2. **Implicit TLS (FTPS)**:
-   - **URL Format**: `ftps://host:990` (or custom port, e.g., `ftps://sftp.example.com:990`)
+   - **URL Format**: `ftps://host:990` (or custom port, e.g., `ftps://ftp.example.com:990`)
    - **Behavior**: The connection is encrypted with TLS starting from the first byte.
 
 ## Connection Settings in Clumoove
 
-Select **Add Connection > FTPS / FTP**:
+Select **Add Connection > FTPS**:
 
 | Form Field | Description | Example |
 |---|---|---|
@@ -35,8 +35,7 @@ Select **Add Connection > FTPS / FTP**:
 
 ## Security & Networking Features
 
-- **Egress Dialer & Anti DNS-Rebinding**: Passive data channels (PASV / EPSV) strictly dial the validated host name on the announced port to prevent DNS rebinding attacks.
-- **TLS Certificate Verification**: TLS handshakes enforce TLS 1.2+ and use server SNI verification against the configured domain.
-- **Integrity Verification**: As FTP provides no standardized portable hashing method, verification after upload falls back to **file size comparison** (`VerificationSizeOnly`).
-- **Atomic Overwrites**: Under the `OVERWRITE` strategy, files are uploaded to temporary files first and then atomically renamed.
+- **Egress Dialer & Anti DNS-Rebinding**: Passive data channels (PASV / EPSV) use the DNS-rebinding-safe egress dialer. EPSV is preferred; PASV uses strictly the validated control host with the announced port, never the announced address. Standard CA validation with hostname/SNI is enforced; certificate bypasses or custom CAs are not allowed.
+- **Integrity Verification**: As FTP provides no standardized, portable hashing method, post-upload verification uses **file size matching** (`size_only`).
+- **Atomic Overwrites**: Supported (`OVERWRITE` via temporary file and atomic rename).
 - **Resource Types**: Supports **files** only (`files`). Calendars and contacts are unsupported.

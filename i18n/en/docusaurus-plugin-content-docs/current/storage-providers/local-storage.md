@@ -1,25 +1,26 @@
 ---
 id: local-storage
-title: Local Filesystem Storage
-sidebar_position: 11
+title: Local Storage (Server Path)
+sidebar_position: 10
 ---
 
-# Local Filesystem Storage
+# Local Server Storage (Local Storage)
 
-Clumoove can read and write files directly on the server's local storage.
+Clumoove enables direct migration to or from a local directory on the server (e.g., mounted NAS shares or local hard drives).
 
-:::note Tenant Isolation & Platform Notes
-- **Tenant Isolation**: On Unix hosts, operations are strictly scoped inside `LOCAL_STORAGE_ROOT/users/<user-id>` using component-by-component `O_NOFOLLOW` openat traversal to prevent symlink race conditions.
-- **UI Visibility**: The **Local Storage** option is enabled in the web interface (`local_storage_enabled`) only when `LOCAL_STORAGE_ROOT` is configured in `.env`.
-- **Windows Host Restriction**: Local storage file mutations are disabled on Windows hosts pending an equivalent handle-relative implementation.
+:::info For Self-Hosted Servers Only
+This feature is primarily useful for **Self-Hosted instances** to attach local hard drives, Docker volumes, or system SMB/NFS mounts from the host machine as a source or destination.
 :::
 
 ## Configuration
 
-Set the storage root in your `.env` file:
+The container-internal root directory `LOCAL_STORAGE_ROOT=/clumoove` is predefined in `docker-compose.yml`. You only control the host path mounted into the container via `.env`:
 
 ```env
-LOCAL_STORAGE_ROOT=/clumoove
+# Host directory mounted as /clumoove into the container.
+# Example (Windows): LOCAL_STORAGE_HOST_PATH=D:/clumoove-data
+# Example (Linux):   LOCAL_STORAGE_HOST_PATH=/srv/clumoove-data
 LOCAL_STORAGE_HOST_PATH=./local-storage
 ```
 
+After restarting the containers, **Local Storage** is available for selection in the connection form. The user ID is retrieved from JWT claims or the persisted job owner; a local provider without this scope is rejected.
