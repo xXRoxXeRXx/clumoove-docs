@@ -6,38 +6,38 @@ sidebar_position: 7
 
 # Seafile (Self-Hosted Cloud)
 
-[Seafile](https://www.seafile.com/) wird über die Seafile Web API v2.1 angebunden und unterstützt reine Datei-Migrationen und Synchronisationen ohne Zwischenspeicherung auf der Festplatte (Zero Disk Retention).
+[Seafile](https://www.seafile.com/) wird über die Web API v2.1 für Datei-Migrationen und Synchronisationen angebunden.
 
-:::note Nur Dateien & kein atomares Überschreiben
-Seafile unterstützt ausschließlich **Dateien** (`files`). Kalender und Kontakte sind nicht verfügbar. Da Seafile kein atomares Promoten (`.tmp` → final) unterstützt, lädt Clumoove bei `OVERWRITE` direkt auf den finalen Pfad hoch.
+:::note Nur Dateien
+Seafile unterstützt ausschließlich Dateien (`files`). Kalender und Kontakte sind nicht verfügbar. Da Seafile kein atomares Umbenennen unterstützt, erfolgt der Upload bei `OVERWRITE` direkt auf den Zielpfad.
 :::
 
 ## Voraussetzungen
 
-- Eine laufende Seafile-Instanz (CE oder Pro)
-- Entweder **Benutzername + Passwort** oder ein **API-Token**
-- **HTTPS** ist zwingend erforderlich (unverschlüsseltes HTTP wird abgewiesen)
+- eine Seafile-Instanz (CE oder Pro)
+- Benutzername und Passwort oder ein API-Token
+- HTTPS ist erforderlich (unverschlüsseltes HTTP wird abgewiesen)
 
 ## 1. API-Token in Seafile erstellen (optional)
 
-Statt Benutzername/Passwort kannst du einen API-Token verwenden:
+Alternativ zu Benutzername und Passwort kann ein API-Token verwendet werden:
 
-1. Logge dich in deine Seafile-Instanz ein.
-2. Öffne **Einstellungen → API Tokens**.
-3. Generiere einen neuen Token und kopiere ihn.
+1. Melde dich in deiner Seafile-Instanz an.
+2. Öffne **Einstellungen > API Tokens**.
+3. Erzeuge einen neuen Token und kopiere ihn.
 
 ## 2. Verbindung in Clumoove anlegen
 
-Öffne in Clumoove das Formular **Verbindung hinzufügen** und wähle **Seafile**:
+Öffne **Verbindung hinzufügen > Seafile**:
 
 | Formularfeld | Beschreibung | Beispiel |
 |---|---|---|
-| **Server URL** | HTTPS-URL deiner Seafile-Instanz | `https://seafile.example.com` |
-| **Benutzername** | Seafile-Benutzername (leer lassen bei Token-Nutzung) | `admin` |
-| **Passwort** | Seafile-Passwort **oder** API-Token (wenn Benutzername leer bleibt) | `xxxx...` |
+| **Server URL** | HTTPS-URL der Seafile-Instanz | `https://seafile.example.com` |
+| **Benutzername** | Benutzername (kann bei Token-Nutzung leer bleiben) | `admin` |
+| **Passwort** | Seafile-Passwort oder API-Token | `xxxx...` |
 
 ## Technische Besonderheiten
 
-- **Account-Token-Cache**: Worker teilen sich einen In-Memory-Token-Cache pro Server/Account. Bei `429 Too Many Requests` wird der `Retry-After`-Wert des Servers beachtet, bevor eine erneute Authentifizierung erfolgt. Tokens werden nicht persistiert und bei `401`/`403` verworfen.
-- **SSRF-Schutz**: Die Serveradresse wird SSRF-validiert. Server-issued Download-/Upload-Links nutzen einen eigenen host-gepinnten, SSRF-validierten Client (CDN-/Objektspeicher-Hosts funktionieren), ohne das Account-Token cross-origin weiterzugeben.
-- **Verifizierung**: Seafile exponiert Objekt-IDs, keine vergleichbare SHA-1-Datei-Prüfsumme, daher erfolgt die Integritätsprüfung über **Dateigrößen- und Existenzabgleich** (`size_only`).
+- Worker verwalten Authentifizierungs-Tokens im Arbeitsspeicher. Bei Drosselungen (`429 Too Many Requests`) wird der `Retry-After`-Wert des Servers beachtet.
+- Server-Adressen werden vor dem Verbindungsaufbau geprüft.
+- Die Integritätsprüfung erfolgt über den Vergleich der Dateigröße (`size_only`).

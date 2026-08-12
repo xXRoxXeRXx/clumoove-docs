@@ -1,36 +1,37 @@
 ---
 id: immich
-title: Immich (Fotos & Videos)
+title: Immich (Fotos und Videos)
 sidebar_position: 12
 ---
 
-# Immich Foto- & Videospeicher
+# Immich Foto- und Videospeicher
 
-[Immich](https://immich.app/) ist eine selbstgehostete Lösung für Fotos und Videos. Clumoove ermöglicht es, Medien direkt aus deiner Immich-Bibliothek zu migrieren oder abzusichern.
+[Immich](https://immich.app/) ist eine selbstgehostete Software für Fotos und Videos. Clumoove ermöglicht die Migration von Medien aus Immich-Bibliotheken.
 
-:::info Bibliotheksbasierter Virtueller Provider
-Immich wird als flache Medien-Bibliothek ohne klassische Ordner-Hierarchie angebunden. Es unterstützt virtuelle `/Timeline`- und `/Albums`-Quellverzeichnisse zum Durchsuchen. Immich-Ziele erlauben **kein direktes Überschreiben, kein atomares Umbenennen und keine Ordner-Löschungen**, da Immich hochgeladene Assets anhand ihrer Prüfsumme indiziert. Nativ wird bei vorhandenen Bildern/Videos die `SKIP`-Duplikatstrategie angewendet. Ein einzelner Ziel-Ordner wird auf ein Immich-Album abgebildet; verschachtelte Zielverzeichnisse werden nicht unterstützt.
+:::info Bibliotheksbasierter Speicher
+Immich ist als Medienbibliothek ohne traditionelle Ordnerstruktur aufgebaut. Zur Auswahl stehen die virtuellen Quellverzeichnisse `/Timeline` und `/Albums`. Immich-Ziele unterstützen kein Überschreiben, kein Umbenennen und kein Löschen von Ordnern, da Dateien anhand ihrer Prüfsumme indiziert werden. Bereits vorhandene Medien werden übersprungen (`SKIP`). Verschachtelte Zielordner werden nicht unterstützt; ein Zielordner entspricht jeweils einem Immich-Album.
 :::
 
 :::warning Nur für Einzel-Migrationen
-Immich wird **nur als Ziel für einmalige Migrationen** unterstützt (Datei-Upload). Sync-Jobs mit Immich als Ziel werden abgewiesen (`IMMICH_SYNC_UNSUPPORTED`). Kalender und Kontakte sind nicht verfügbar.
+Immich steht nur als Ziel für einmalige Migrationen zur Verfügung. Sync-Jobs mit Immich als Ziel werden nicht unterstützt. Kalender und Kontakte sind nicht verfügbar.
 :::
 
 ## 1. API-Schlüssel in Immich erstellen
 
-1. Logge dich in deine Immich-Instanz ein.
-2. Gehe oben rechts auf **Account Settings > API Keys**.
+1. Melde dich in deiner Immich-Instanz an.
+2. Öffne **Account Settings > API Keys**.
 3. Klicke auf **New API Key**.
 4. Beschreibung: `Clumoove Migration`.
 5. Kopiere den erzeugten API-Schlüssel.
 
 ## 2. Verbindung in Clumoove anlegen
 
-1. Wähle **Verbindung hinzufügen > Immich**.
-2. **Server URL**: `https://immich.example.com` (**HTTPS erforderlich**).
-3. **API Key**: Der in Schritt 1 erstellte Schlüssel im Passwortfeld (kein Benutzername).
+1. Öffne **Verbindung hinzufügen > Immich**.
+2. Server-URL: `https://immich.example.com` (HTTPS erforderlich).
+3. API-Key: Den erzeugten Schlüssel im Passwort-Feld eintragen (Benutzername bleibt leer).
 
-Die Serveradresse wird SSRF-validiert (Loopback/Link-Local blockiert).
+Die Server-Adresse wird vor dem Verbindungsaufbau auf unzulässige Adressen geprüft.
 
 ## Verifizierung
-Immich-Assets werden über ihre Asset-ID plus Base64-SHA-1-Prüfsumme verifiziert (normalisiert als `SHA1:<hex>`), mit einem Asset-ID-Größen-Fallback. ETags dienen dabei niemals als Integritätsnachweis.
+
+Immich-Dateien werden über Asset-IDs und SHA-1-Prüfsummen verifiziert, mit einem Fallback auf Dateigrößen.

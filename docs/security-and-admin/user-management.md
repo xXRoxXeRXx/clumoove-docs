@@ -1,25 +1,24 @@
 ---
 id: user-management
-title: Benutzerverwaltung & Rollen
+title: Benutzerverwaltung und Rollen
 sidebar_position: 1
 ---
 
-# Benutzerverwaltung & Rollenkonzept
+# Benutzerverwaltung und Rollen
 
-Clumoove unterstützt ein rollenbasiertes Rechtesystem (RBAC) zur Verwaltung von Benutzern und Systemressourcen.
+Clumoove verwendet ein rollenbasiertes Rechtesystem (RBAC).
 
 ## Benutzerrollen
 
-1. **`ADMIN`**:
-   - Vollzugriff auf das Gesamtsystem, globale Einstellungen, Benutzerverwaltung und System-Audit-Logs.
-   - Kann Benutzer erstellen, bearbeiten, deaktivieren oder entsperren.
-2. **`USER`**:
-   - Kann eigene Verbindungsprofile anlegen, Migrationen und Sync-Jobs starten sowie eigene Berichte einsehen.
-   - Kein Zugriff auf Fremddaten anderer Nutzer.
+1. Administrator (`ADMIN`)
+   Vollzugriff auf Einstellungen, Benutzerverwaltung und Audit-Logs. Kann Konten erstellen, bearbeiten, sperren und freischalten.
 
-## Benutzer sperren / reaktivieren
+2. Benutzer (`USER`)
+   Kann eigene Verbindungsprofile anlegen, Migrationen und Sync-Jobs starten sowie eigene Berichte einsehen. Zugriff auf Daten anderer Konten ist nicht möglich.
 
-Wenn ein Admin einen Benutzer sperrt:
-- Werden alle aktiven Migrationen und Sync-Jobs dieses Benutzers sofort pausiert.
-- Laufende Übertragungen werden abgebrochen.
-- Beim Reaktivieren werden die Zeitpläne automatisch wieder aktiviert.
+## Konten sperren oder freischalten
+
+Wird ein Benutzerkonto gesperrt:
+- Alle aktiven Migrationen und Sync-Jobs des Benutzers werden pausiert.
+- Laufende Dateiübertragungen werden abgebrochen.
+- Bei der Freischaltung des Kontos werden die Zeitpläne wieder aktiviert.

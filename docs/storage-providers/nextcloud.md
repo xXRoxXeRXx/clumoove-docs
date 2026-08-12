@@ -32,7 +32,7 @@ Nextcloud wird nativ als Cloud-Speicher für Datei-Migrationen sowie für Kalend
 | **Benutzername** | Dein Nextcloud-Benutzername | `admin` |
 | **Passwort** | Das in Schritt 1 erstellte **App-Passwort** | `xxxx-xxxx-xxxx-xxxx` |
 
-## Supported Resource Types
-- **Dateien**: Vollständiger Ordnerbaum & Datei-Streaming.
+## Unterstützte Ressourcen-Typen
+- **Dateien**: Vollständiger Ordnerbaum und Datei-Streaming.
 - **Kalender**: CalDAV VCALENDAR-Einträge (werden beim Überschreiben synchronisiert).
 - **Kontakte**: CardDAV VCARD-Visitenkarten.

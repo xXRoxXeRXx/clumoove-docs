@@ -6,30 +6,30 @@ sidebar_position: 8
 
 # MEGA Personal Cloud Drive
 
-[MEGA](https://mega.nz/) wird als persönlicher Cloud-Drive-Speicher für Datei-Migrationen unterstützt.
+[MEGA](https://mega.nz/) wird für Datei-Migrationen persönlicher Konten unterstützt.
 
-:::note Nur Dateien & persönliche Konten
-MEGA unterstützt ausschließlich **Dateien** (`files`) persönlicher Konten (Personal Cloud Drive). Kalender und Kontakte sind nicht verfügbar. Konten mit aktivierter **MFA/2FA werden nicht unterstützt** und beim Verbinden abgewiesen (`MEGA_MFA_UNSUPPORTED`).
+:::note Einschränkungen
+MEGA unterstützt ausschließlich Dateien (`files`). Kalender und Kontakte stehen nicht zur Verfügung. Konten mit aktivierter Zwei-Faktor-Authentifizierung (MFA/2FA) werden derzeit nicht unterstützt (`MEGA_MFA_UNSUPPORTED`).
 :::
 
 ## Voraussetzungen
 
-- Ein MEGA-Personal-Konto **ohne** aktivierte Multi-Faktor-Authentifizierung
-- MEGA-E-Mail-Adresse und Passwort
+- Ein MEGA-Konto ohne aktivierte Multi-Faktor-Authentifizierung
+- E-Mail-Adresse und Passwort des MEGA-Kontos
 
 ## Verbindung in Clumoove anlegen
 
-Öffne in Clumoove das Formular **Verbindung hinzufügen** und wähle **MEGA**:
+Öffne **Verbindung hinzufügen > MEGA**:
 
 | Formularfeld | Beschreibung | Beispiel |
 |---|---|---|
-| **E-Mail** | Deine MEGA-Konto-E-Mail | `user@example.com` |
-| **Passwort** | Dein MEGA-Passwort | `••••••••` |
+| **E-Mail** | E-Mail-Adresse des MEGA-Kontos | `user@example.com` |
+| **Passwort** | Passwort des MEGA-Kontos | `••••••••` |
 
 ## Technische Besonderheiten
 
-- **Erzwungenes HTTPS**: Alle Verbindungen zu MEGA erfolgen ausschließlich über HTTPS.
-- **Sichere Sitzungspersistenz**: Clumoove persistiert eine wiederverwendbare Session-ID sowie das Master-Key-Material verschlüsselt, sodass wiederholte Anmeldungen entfallen.
-- **Eindeutige Dateinamen**: MEGA erlaubt mehrere Dateien mit identischem Namen im selben Ordner. Clumoove **lehnt mehrdeutige gleichnamige Geschwister ab**, um Zielkonflikte auszuschließen.
-- **Verifizierung**: MEGA stellt keine vergleichbaren Hashes für den Direktabgleich bereit, daher erfolgt die Integritätsprüfung über **Dateigrößenabgleich** (`size_only`).
-- **Atomares Überschreiben**: unterstützt (`OVERWRITE` via `.tmp`-Staging und atomarer Promotion).
+- Alle Verbindungen zu MEGA erfolgen über HTTPS.
+- Sitzungsinformationen und Schlüsselmaterial werden verschlüsselt gespeichert, sodass erneute Anmeldungen vermieden werden.
+- Bei gleichnamigen Dateien im selben Verzeichnis werden Konflikte vermieden, indem mehrdeutige Eintragsnamen übersprungen werden.
+- Die Integritätsprüfung erfolgt über den Vergleich der Dateigröße (`size_only`).
+- Atomares Überschreiben (`OVERWRITE`) wird unterstützt.

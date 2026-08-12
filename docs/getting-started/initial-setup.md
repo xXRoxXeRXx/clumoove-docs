@@ -1,44 +1,45 @@
 ---
 id: initial-setup
-title: Ersteinrichtung & Admin-Setup
+title: Ersteinrichtung und Administrator-Setup
 sidebar_position: 3
 ---
 
-# Ersteinrichtung & Admin-Bootstrap
+# Ersteinrichtung und Administrator-Setup
 
 Nach der Neuinstallation befindet sich Clumoove im Einrichtungsmodus.
 
-## 1. Initialer Administrator-Account
+## 1. Erstes Administrator-Konto
 
-Beim ersten Aufruf der Web-Oberfläche (`http://localhost:3001`) fordert dich Clumoove auf, das erste Administrator-Konto einzurichten.
+Beim ersten Aufruf der Web-Oberfläche (`http://localhost:3001`) fordert Clumoove zur Einrichtung des ersten Administrator-Kontos auf.
 
-- **E-Mail-Adresse**: Deine Administrator-E-Mail
-- **Passwort**: Mindestens 12 Zeichen mit Groß-/Kleinbuchstaben, Zahlen und Sonderzeichen
-- **Benutzername**: Dein Admin-Benutzername
+Benötigte Angaben:
+- E-Mail-Adresse des Administrators
+- Passwort (mindestens 12 Zeichen mit Groß- und Kleinbuchstaben, Zahlen und Sonderzeichen)
+- Benutzername
 
 :::warning Einmalige Sperre
-Sobald der erste Administrator angelegt ist, wird der Bootstrap-Endpunkt `/api/auth/setup-admin` **dauerhaft gesperrt** (`403 Forbidden - SETUP_ALREADY_COMPLETED`). Weitere Benutzer können nur noch vom Admin im Bereich **Einstellungen > Benutzerverwaltung** angelegt werden.
+Sobald das erste Administrator-Konto angelegt ist, wird der Endpunkt `/api/auth/setup-admin` dauerhaft gesperrt (`403 Forbidden`). Weitere Konten können danach im Bereich **Einstellungen > Benutzerverwaltung** angelegt werden.
 :::
 
-## 2. Zwei-Faktor-Authentifizierung (TOTP) aktivieren
+## 2. Zwei-Faktor-Authentifizierung aktivieren
 
-Es wird dringend empfohlen, die 2FA für Admin-Konten sofort zu aktivieren:
+Die Aktivierung von 2FA für Administrator-Konten ist empfohlen:
 
-1. Navigiere zu **Profil & Sicherheit > 2FA-Einstellungen**.
-2. Scanne den QR-Code mit einer Authenticator-App (z. B. Google Authenticator, 2FAS, Bitwarden).
-3. Gib den 6-stelligen Code ein und speichere die angezeigten **Einmal-Wiederherstellungscodes** an einem sicheren Ort auf.
+1. Öffne **Profil & Sicherheit > 2FA-Einstellungen**.
+2. Scanne den QR-Code mit einer Authenticator-App (wie Google Authenticator, 2FAS oder Bitwarden).
+3. Gib den 6-stelligen Code ein und bewahre die angezeigten Wiederherstellungscodes an einem sicheren Ort auf.
 
-## 3. Instanz-E-Mail-Server (SMTP) konfigurieren
+## 3. E-Mail-Server (SMTP) konfigurieren
 
-Um Passwort-Reset-E-Mails, E-Mail-Änderungsbestätigungen und Abschlussberichte für Benutzer zu aktivieren, muss der Administrator den System-Mailer konfigurieren:
+Für das Zurücksetzen von Passwörtern, E-Mail-Bestätigungen und Berichte lässt sich der E-Mail-Dienst in der Oberfläche einrichten:
 
-1. Gehe zu **Admin-Einstellungen > E-Mail-Server (SMTP)**.
-2. Trage SMTP-Host, Port (z. B. 587 oder 465), Benutzername, Passwort sowie Absenderadresse/Absendername ein.
-3. Klicke auf **SMTP-Verbindung testen**.
-4. Nach dem Speichern wird die Konfiguration mit AES-256-GCM verschlüsselt in der Datenbank abgelegt.
+1. Öffne **Admin-Einstellungen > E-Mail-Server (SMTP)**.
+2. Trage Server-Adresse, Port (z. B. 587 oder 465), Benutzername, Passwort sowie Absenderadresse und Absendername ein.
+3. Prüfe die Einstellungen über **SMTP-Verbindung testen**.
+4. Nach dem Speichern wird die Konfiguration verschlüsselt in der Datenbank abgelegt.
 
-:::note Keine .env-Konfiguration
-Der E-Mail-Server wird bewusst **nicht** über `SMTP_*` Umgebungsvariablen konfiguriert, sondern dynamisch und verschlüsselt vom Administrator im Web-Interface verwaltet.
+:::note Konfiguration in der Benutzeroberfläche
+Der E-Mail-Server wird nicht über `SMTP_*`-Umgebungsvariablen in der `.env` eingestellt, sondern direkt im Web-Interface verwaltet.
 :::
 
 

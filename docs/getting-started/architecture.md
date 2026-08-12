@@ -1,53 +1,53 @@
 ---
 id: architecture
-title: Architektur & Konzept
+title: Architektur und Konzepte
 sidebar_position: 4
 ---
 
-# System-Architektur & Konzepte
+# Architektur und Konzepte
 
-Clumoove ist modular aufgebaut, um maximale Ausfallsicherheit und hohe Parallelität bei großen Datei-Übertragungen zu gewährleisten.
+Clumoove ist modular aufgebaut, um Ausfallsicherheit und hohe Parallelität bei Dateiübertragungen zu gewährleisten.
 
 ## Hauptkomponenten
 
-1. **API Gateway (`cmd/api`)**:
-   - Nimmt HTTP/REST-Anfragen entgegen und handhabt Benutzer-Authentifizierung (JWT), TOTP-2FA und Rollen (USER/ADMIN).
-   - Führt den **Hintergrund-Scheduler** (`scheduler.Run`) aus, der fällige Migrationen und Sync-Jobs minütlich triggert (Redis-`SET NX`-Locking pro Schedule verhindert Multi-Instance-Doppeltrigger).
-   - Verarbeitet OAuth2-Autorisierungen und betreibt den **OAuth-Rotationsdaemon** (`RunOAuthRotationDaemon`), der Refresh-Tokens für Dropbox, Google, OneDrive und HiDrive vor Ablauf rotiert.
-   - Setzt Rate-Limiting, SSRF-Schutz und Security-Header durch.
+1. API Gateway (`cmd/api`)
+   - Verarbeitet HTTP-Anfragen, Authentifizierung (JWT), TOTP-2FA und Rollenrechte (Benutzer und Administratoren).
+   - Betreibt den Hintergrund-Scheduler (`scheduler.Run`), der fällige Migrationen und Sync-Jobs startet. Verteilte Redis-Sperren (`SET NX`) verhindern doppelte Starts bei mehreren Instanzen.
+   - Verarbeitet OAuth2-Autorisierungen und betreibt den Rotationsdienst (`RunOAuthRotationDaemon`), der Refresh-Tokens vor ihrem Ablauf erneuert.
+   - Erzwingt Rate-Limiting, SSRF-Schutz und Sicherheits-Header.
 
-2. **Migration Worker (`cmd/worker`)**:
-   - Entnimmt Tasks aus der PostgreSQL-Queue via `SELECT FOR UPDATE SKIP LOCKED` (`RUNNING`/`INDEXING` für Migrationen, `RUNNING` für Sync-Pässe).
-   - Führt Datei-Streams (RAM-Buffer, Zero Disk Retention), Verzeichnis-Indexierung (BFS) und 3-Wege-Checksummenprüfungen aus.
-   - Betreibt mehrere Hintergrund-Scheduler: Worker-Liveness-Heartbeat, Retry-Scheduler, Connection-Recovery, Orphaned-Task-Recovery, Notifier (durable Outbox), Progress-Reconciler und Checksum-Verifier.
-   - Versendet Benachrichtigungen (E-Mail, Gotify, ntfy, Telegram, Discord) über die dauerhafte Outbox.
+2. Migration Worker (`cmd/worker`)
+   - Übernimmt Aufgaben aus der PostgreSQL-Warteschlange per `SELECT FOR UPDATE SKIP LOCKED`.
+   - Führt Datei-Streams im Arbeitsspeicher aus, indexiert Verzeichnisse und prüft Prüfsummen.
+   - Betreibt Hintergrunddienste für Worker-Heartbeats, Retries, Verbindungs-Wiederherstellung, verwaiste Aufgaben, Benachrichtigungen und Prüfsummenvalidierung.
+   - Versendet Benachrichtigungen (E-Mail, Gotify, ntfy, Telegram, Discord) über eine Datenbank-Outbox.
 
-3. **PostgreSQL Database**:
-   - Speichert Benutzer, Verbindungsprofile, Migrationen, Tasks, Sync-Jobs, Audit-Logs, Zeitpläne, instanzweite SMTP-/OAuth-Konfiguration und die Notification-Outbox.
-   - Dient zugleich als native Task-Queue (Skip-Locked) und Single-Writer-Fencing für Verifizierungs-Pässe (Lease/Generation).
+3. PostgreSQL-Datenbank
+   - Speichert Benutzer, Verbindungsprofile, Migrationen, Aufgaben, Sync-Jobs, Audit-Logs, Zeitpläne, SMTP- und OAuth-Einstellungen sowie die Benachrichtigungs-Outbox.
+   - Dient gleichzeitig als Aufgaben-Warteschlange und verwaltet exklusive Zugriffe (Leases) für Verifizierungsdurchläufe.
 
-4. **Redis Queue & Locks**:
-   - Worker-Liveness-Heartbeat-Store, verteilte Scheduler-/Recovery-/OAuth-Sperren (`SET NX`), Rate-Limiting (Fixed-Window), sowie Cancellation-/Bandwidth-Pub/Sub.
-   - Redis ist passwortgeschützt und nicht am Host-Netzwerk exponiert.
+4. Redis-Queue und Sperren
+   - Speichert Heartbeats der Worker, verteilte Dienst-Sperren (`SET NX`), Anfragedrosselungen und Nachrichtenkanäle (Pub/Sub) für Abbrüche und Bandbreitenänderungen.
+   - Redis ist passwortgeschützt und nur intern erreichbar.
 
 ## Ablauf einer Migration
 
 ```
-1. Benutzer startet Migration
+1. Migration wird gestartet
         │
         ▼
-2. Indexer durchsucht Quell-Speicher (BFS, visited-Map gegen Zyklen)
-        │  · einzelne Datei-/Ordnerfehler werden aufgezeichnet und übersprungen
+2. Indexer durchsucht Quellspeicher (Breitensuche mit Zyklen-Erkennung)
+        │  · Fehlerhafte Dateien oder Ordner werden protokolliert und übersprungen
         ▼
-3. Worker verarbeitet Tasks parallel (RAM-Stream, konfigurierbare Threads 1–16)
-        │  · io.TeeReader berechnet Provider-Hash während des Streams
+3. Worker verarbeiten Aufgaben parallel (RAM-Stream, 1–16 Threads)
+        │  · Prüfsummenberechnung erfolgt direkt während des Streams
         ▼
-4. Checksum-Verifizierer (3-Wege-Hash: Quelle · Stream · Ziel)
-        │  · Fallback auf Dateigröße, wenn Hashes nicht vergleichbar sind
+4. Checksum-Verifizierung (Prüfung von Quelle, Stream und Ziel)
+        │  · Fallback auf Dateigröße, falls keine vergleichbaren Hashes existieren
         ▼
-5. Abschluss: Status, Statistiken & CSV-Report; Notifications via Outbox
+5. Abschluss: Statusaktualisierung, Erstellung des CSV-Berichts und Versand von Benachrichtigungen
 ```
 
 ## Sync-Jobs
 
-Sync-Pässe laufen als API-Goroutinen (Coordinator). Sie bauen ein Delta zur persistierten `sync_state`-Basis auf, erstellen Upload-/Download-/Delete-Tasks (Ein-Wege oder Zwei-Wege) und commiten am Ende atomar die neuen Statistiken, die reconcilte Basis und den `IDLE`-Übergang. Ein Basis-Schreib-Fehler rollt den Erfolg zurück und schlägt den Durchlauf fehl. Bei Abbruch behält der Coordinator seinen Cross-Instance-Pass-Lock, während Worker drainen (30-s-Grace-Period).
+Synchronisationsabläufe laufen als API-Prozesse. Sie ermitteln Abweichungen zum gespeicherten Zustand (`sync_state`), erstellen Aufgaben für Upload, Download oder Löschung und speichern nach Abschluss den neuen Status. Tritt beim Schreiben des Status ein Fehler auf, wird der Durchlauf als fehlerhaft markiert. Bei Abbrüchen bleibt die Instanzsperre bestehen, während aktive Worker noch laufende Dateien abschließen (30 Sekunden Wartezeit).
