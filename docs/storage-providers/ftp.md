@@ -1,39 +1,24 @@
 ---
 id: ftp
 title: FTPS Netzwerkspeicher
-sidebar_position: 13
+sidebar_position: 14
 ---
 
 # FTPS Netzwerkspeicher
 
-Clumoove unterstützt Datei-Migrationen und Synchronisationen über FTPS (FTP mit TLS/SSL).
+Clumoove akzeptiert ausschließlich FTPS, niemals Klartext-FTP. Zugangsdaten dürfen nicht Teil der Server-URL sein.
 
-:::warning Verschlüsselung erforderlich
-Es werden ausschließlich verschlüsselte FTPS-Verbindungen unterstützt (explizites oder implizites TLS). Unverschlüsseltes FTP ohne TLS wird abgewiesen. Zugangsdaten in der Server-URL (`user:pass@`) werden nicht akzeptiert.
-:::
+## Unterstützte Verbindungsformen
 
-## Verbindungsoptionen
+| Modus | Exakte URL |
+|---|---|
+| Explizites TLS (FTP-ES) | `ftp://host:21?tls=explicit` |
+| Implizites TLS | `ftps://host:990` |
 
-1. Explizites TLS (FTP-ES)
-   - URL-Format: `ftp://host:21?tls=explicit` (oder eigener Port)
-   - Baut eine FTP-Verbindung auf und wechselt per `AUTH TLS` zur Verschlüsselung.
-2. Implizites TLS (FTPS)
-   - URL-Format: `ftps://host:990` (oder eigener Port)
-   - Die Verbindung wird ab dem Verbindungsaufbau verschlüsselt.
+Wähle **FTPS** in den Verbindungen und trage URL, Benutzername und Passwort ein. Die normale CA- und Hostnamenprüfung bleibt aktiv; eigene Zertifizierungsstellen und das Abschalten der Zertifikatsprüfung werden nicht unterstützt.
 
-## Verbindungseinstellungen in Clumoove
+## Betriebshinweise
 
-Öffne **Verbindung hinzufügen > FTPS**:
-
-| Formularfeld | Beschreibung | Beispiel |
-|---|---|---|
-| **Server URL** | FTPS-URL mit Protokoll und TLS-Parameter | `ftp://ftp.example.com:21?tls=explicit` oder `ftps://ftp.example.com:990` |
-| **Benutzername** | FTP-Benutzername | `ftpuser` |
-| **Passwort** | FTP-Passwort | `••••••••` |
-
-## Eigenschaften
-
-- Verbindungen werden gegen DNS-Rebinding geschützt. Passive Datenverbindungen nutzen vorrangig EPSV.
-- Da FTP keine einheitlichen Prüfsummen bietet, erfolgt die Integritätsprüfung über die Dateigröße.
-- Atomares Überschreiben (`OVERWRITE`) wird unterstützt (Upload in temporäre Datei mit anschließender Umbenennung).
-- Es werden ausschließlich Dateien unterstützt (`files`). Kalender und Kontakte sind nicht verfügbar.
+- Für passive Datenkanäle bevorzugt Clumoove EPSV. Bei PASV nutzt es die geprüfte Steuerverbindungsadresse und nur den vom Server angekündigten Port.
+- Die Container benötigen ausgehenden Zugriff auf Port 21 bzw. 990 sowie den konfigurierten passiven Portbereich des FTPS-Servers. Eingehende Docker-Ports sind dafür nicht nötig.
+- FTPS bietet keinen portablen Dateihash. Clumoove prüft deshalb nach der Übertragung Existenz und Größe.

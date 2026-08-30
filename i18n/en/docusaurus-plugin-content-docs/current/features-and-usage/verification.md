@@ -1,25 +1,13 @@
 ---
 id: verification
-title: Integrity Verification & Reports
-sidebar_position: 4
+title: Checksum verification and reports
+sidebar_position: 7
 ---
 
-# Integrity Verification & Audit Reports
+# Data integrity and CSV reports
 
-To guarantee absolute data integrity, Clumoove performs a three-stage verification process after every file transfer and provides detailed audit reports.
+For comparable provider hashes, Clumoove compares three values: source, the hash calculated while streaming, and the target hash reported by the provider. Depending on the provider, this uses SHA-1, MD5, SHA-256, Dropbox Content Hash, QuickXor, or the HiDrive hash.
 
-## 3-Way Hash Calculation
+Nextcloud, OpenCloud, WebDAV, MagentaCLOUD, Seafile, S3, SMB, SFTP, FTPS, and MEGA do not expose a comparable target hash; Clumoove verifies existence and file size there. ETags are not integrity evidence. See the [provider overview](../storage-providers/index.md) for details.
 
-1. **Source Checksum**: An `io.TeeReader` calculates the source file hash in real time during data streaming in RAM (SHA-1, MD5, SHA-256, QuickXor, or HIDRIVE depending on the provider).
-2. **Target Checksum**: After the upload completes, the worker queries the target checksum (e.g., OneDrive QuickXor, HiDrive `chash`).
-3. **File Size Fallback**: Where hash comparisons between different providers are impossible (e.g., Nextcloud/WebDAV/MagentaCLOUD/Seafile/MEGA without comparable hashes), verification does not fail, but automatically falls back to **file size and existence matching**. ETags are never used as proof of integrity.
-
-## Automatic Post-Transfer Verification
-
-A background worker scheduler (`RunChecksumVerifier`) runs every 10 seconds to execute automatic verification for migrations and sync jobs in `VERIFYING` status. PostgreSQL lease/generation fencing ensures that each verification pass is single-writer across multiple worker processes.
-
-## CSV Migration Report
-
-After a migration completes, you can download a detailed **CSV audit report** from the dashboard (`GET /api/migration/{id}/report`).
-- Includes all failed file transfers and directory indexing errors.
-- Formula characters (`=`, `+`, `-`, `@`, Tab, CR) are automatically neutralized server-side (cell prefixing) to prevent spreadsheet formula injection in Excel/Calc.
+Verification runs automatically after a transfer. Migration and sync CSV reports then list failed tasks and indexing errors. Clumoove neutralizes formula characters at the start of CSV cells so file names and server errors are not executed as spreadsheet formulas.

@@ -1,53 +1,30 @@
 ---
 id: architecture
-title: Architecture & Concepts
+title: Architecture and concepts
 sidebar_position: 4
 ---
 
-# System Architecture & Core Concepts
+# Architecture and concepts
 
-Clumoove is designed modularly to provide maximum resilience and high concurrency for large file transfers.
+Clumoove separates the web API from background workers. Transfers stream their data; normal file transfers do not use a local file cache.
 
-## Core Components
+## Main components
 
-1. **API Gateway (`cmd/api`)**:
-   - Handles HTTP/REST API requests, user authentication (JWT), TOTP-2FA, and roles (`USER`/`ADMIN`).
-   - Runs the **background scheduler** (`scheduler.Run`), which triggers due migrations and sync jobs every minute (Redis `SET NX` locking per schedule prevents multi-instance double triggers).
-   - Manages OAuth2 authorization flows and runs the **OAuth rotation daemon** (`RunOAuthRotationDaemon`), which rotates refresh tokens for Dropbox, Google, OneDrive, and HiDrive before expiration.
-   - Enforces rate limiting, SSRF protection, and security headers.
+| Component | Responsibility |
+|---|---|
+| API gateway | Authentication, authorization, UI API, OAuth, scheduler, Server-Sent Events, and creation of sync and restore previews |
+| Worker | Migration and sync tasks, backup runs, restores, integrity checks, retries, and notifications |
+| PostgreSQL | Durable system data and the native task queue using `SELECT … FOR UPDATE SKIP LOCKED` |
+| Redis | Rate limits, distributed locks, worker heartbeats, short-lived download tickets, and cancellation/bandwidth events; not a task queue |
 
-2. **Migration Worker (`cmd/worker`)**:
-   - Claims tasks from the PostgreSQL queue via `SELECT FOR UPDATE SKIP LOCKED` (`RUNNING`/`INDEXING` for migrations, `RUNNING` for sync passes).
-   - Executes file streams (in-memory buffering, zero disk retention), directory indexing (BFS), and 3-way checksum verifications.
-   - Operates multiple background schedulers: worker liveness heartbeat, retry scheduler, connection recovery, orphaned task recovery, notifier (durable outbox), progress reconciler, and checksum verifier.
-   - Delivers notifications (Email, Gotify, ntfy, Telegram, Discord) via the durable notification outbox.
+## Migration and sync
 
-3. **PostgreSQL Database**:
-   - Persists users, connection profiles, migrations, tasks, sync jobs, audit logs, schedules, instance-wide SMTP/OAuth configurations, and the notification outbox.
-   - Serves as a native task queue (Skip-Locked) and single-writer fencing mechanism for verification passes (lease/generation).
+For a migration, the indexer traverses selected directories breadth-first. Errors on individual items are recorded instead of stopping the complete job. Workers process the generated tasks concurrently, validate transfers, and publish the completion report.
 
-4. **Redis Queue & Locks**:
-   - Stores worker liveness heartbeats, distributed scheduler/recovery/OAuth locks (`SET NX`), fixed-window rate limiting, and cancellation/bandwidth Pub/Sub.
-   - Redis is password-protected and not exposed to the host network.
+A sync run derives a new delta from its stored previous state. The final statistics, new sync state, and return to `IDLE` are committed together. If a job is still running at its next due time, the scheduler skips that occurrence.
 
-## Migration Flow
+## Backup and restore
 
-```
-1. User starts migration
-        │
-        ▼
-2. Indexer scans source storage (BFS, visited-map for cycle prevention)
-        │  · Individual file/folder errors recorded and skipped
-        ▼
-3. Worker processes tasks concurrently (RAM streaming, configurable 1–16 threads)
-        │  · io.TeeReader calculates provider hash during stream
-        ▼
-4. Checksum Verifier (3-way hash: Source · Stream · Target)
-        │  · Fallback to file size matching when hashes are incompatible
-        ▼
-5. Completion: Status, stats & CSV audit report; notifications via Outbox
-```
+A backup reads selected files in 4 MiB chunks, deduplicates matching SHA-256 blocks, and writes immutable packs of up to 64 MiB to its dedicated repository. After validation, a snapshot is `READY`; it can be `PARTIAL` when non-fatal read errors occurred. Retention removes snapshots beyond the configured limit.
 
-## Sync Jobs
-
-Sync passes run as API goroutines (Coordinator). They build a delta against the persisted `sync_state` baseline, generate upload/download/delete tasks (one-way or two-way), and atomically commit new statistics, the reconciled baseline, and the `IDLE` transition at completion. A baseline write error rolls back success and fails the run. Upon cancellation, the Coordinator holds its cross-instance pass lock while workers drain (30-second grace period).
+A restore always has two phases: first, Clumoove creates a read-only preview with conflict counts and examples. Only confirming that preview starts the restore run, preventing files from being overwritten without an earlier conflict check.

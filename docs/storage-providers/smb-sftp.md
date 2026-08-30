@@ -1,30 +1,19 @@
 ---
 id: smb-sftp
 title: SMB und SFTP Netzwerkspeicher
-sidebar_position: 10
+sidebar_position: 11
 ---
 
 # SMB und SFTP Netzwerkspeicher
 
-Clumoove unterstützt das Anbinden von Windows-Freigaben (SMB/CIFS) sowie Linux- und Unix-Servern über SFTP.
+Clumoove unterstützt Windows-Freigaben über SMB/CIFS und SSH-Dateiserver über SFTP. Beide Anbieter übertragen nur Dateien und verifizieren anschließend Existenz und Größe.
 
-## SFTP (Secure File Transfer Protocol)
+## SFTP
 
-Beim Verbindungsaufbau prüft Clumoove den SSH Host-Key-Fingerprint (SHA-256), um Verbindungen zu verifizieren.
+Beim Anlegen einer SFTP-Verbindung gib Host, Port, Benutzername sowie Passwort oder Schlüssel an. Zusätzlich ist ein vertrauenswürdiger SHA-256-Host-Key-Fingerprint Pflicht, im Format `SHA256:<base64>` wie von `ssh-keygen` ausgegeben. Clumoove pinnt diesen Fingerprint und lehnt jede SSH-Verbindung mit einem anderen Server-Schlüssel ab.
 
-| Formularfeld | Beschreibung | Beispiel |
-|---|---|---|
-| **Server Host** | Hostname oder IP-Adresse | `sftp.example.com` oder `192.168.1.50` |
-| **Port** | SSH-Port (Standard: 22) | `22` |
-| **Benutzername** | SSH-Benutzername | `backupuser` |
-| **Passwort** | SSH-Passwort | `••••••••` |
-| **Host Key Fingerprint** | Vertrauenswürdiger SHA-256-Fingerprint | `SHA256:abc123xyz...` |
+Beziehe den Fingerprint über einen vertrauenswürdigen Administrationskanal, nicht aus einer unbestätigten ersten Verbindung.
 
-## SMB / CIFS (Windows-Freigabe und NAS)
+## SMB / CIFS
 
-| Formularfeld | Beschreibung | Beispiel |
-|---|---|---|
-| **Server Host** | IP-Adresse oder Servername | `nas.local` oder `192.168.1.100` |
-| **Share Name** | Name der SMB-Freigabe | `data` oder `shared` |
-| **Benutzername** | SMB-Benutzername | `smbuser` |
-| **Passwort** | SMB-Passwort | `••••••••` |
+Gib Server, Freigabename, Benutzername und Passwort ein. Clumoove verlangt SMB-Nachrichtensignierung und lehnt Server ab, die sie nicht aushandeln können. SMB3-Verschlüsselung wird verwendet, wenn Server oder Freigabe sie verlangen; sie kann jedoch nicht allein vom Client erzwungen werden. Verwende SMB deshalb nur in vertrauenswürdigen Netzen oder erzwinge Verschlüsselung serverseitig.

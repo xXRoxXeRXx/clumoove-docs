@@ -1,41 +1,24 @@
 ---
 id: ftp
-title: FTPS Network Storage
-sidebar_position: 13
+title: FTPS network storage
+sidebar_position: 14
 ---
 
-# FTPS Network Storage
+# FTPS network storage
 
-Clumoove supports file migrations and synchronizations to and from **FTPS servers** (FTP over TLS/SSL).
+Clumoove accepts FTPS only, never plaintext FTP. Credentials must not be part of the server URL.
 
-:::warning Encrypted FTPS Connections Only
-For security reasons, Clumoove **exclusively supports encrypted FTPS connections** (explicit or implicit TLS). Plain unencrypted FTP without TLS is strictly rejected. URL UserInfo (`user:pass@` inside the URL) is not accepted.
-:::
+## Supported connection forms
 
-## Supported Connection Types
+| Mode | Exact URL |
+|---|---|
+| Explicit TLS (FTP-ES) | `ftp://host:21?tls=explicit` |
+| Implicit TLS | `ftps://host:990` |
 
-1. **Explicit TLS (FTP-ES / FTPS)**:
-   - **URL Format**: `ftp://host:21?tls=explicit` (or custom port, e.g., `ftp://ftp.example.com:2121?tls=explicit`)
-   - **Behavior**: Establishes a standard FTP control channel and upgrades immediately to TLS encryption via `AUTH TLS`.
-2. **Implicit TLS (FTPS)**:
-   - **URL Format**: `ftps://host:990` (or custom port, e.g., `ftps://ftp.example.com:990`)
-   - **Behavior**: The connection is encrypted with TLS starting from the first byte.
+Choose **FTPS** in Connections and enter the URL, username, and password. Normal CA and hostname validation remains enabled; custom certificate authorities and disabling certificate validation are unsupported.
 
-## Connection Settings in Clumoove
+## Operational notes
 
-Select **Add Connection > FTPS**:
-
-| Form Field | Description | Example |
-|---|---|---|
-| **Server URL** | Full FTPS URL including protocol and TLS parameter | `ftp://ftp.example.com:21?tls=explicit` or `ftps://ftp.example.com:990` |
-| **Username** | FTP username | `ftpuser` |
-| **Password** | FTP password | `••••••••` |
-
----
-
-## Security & Networking Features
-
-- **Egress Dialer & Anti DNS-Rebinding**: Passive data channels (PASV / EPSV) use the DNS-rebinding-safe egress dialer. EPSV is preferred; PASV uses strictly the validated control host with the announced port, never the announced address. Standard CA validation with hostname/SNI is enforced; certificate bypasses or custom CAs are not allowed.
-- **Integrity Verification**: As FTP provides no standardized, portable hashing method, post-upload verification uses **file size matching** (`size_only`).
-- **Atomic Overwrites**: Supported (`OVERWRITE` via temporary file and atomic rename).
-- **Resource Types**: Supports **files** only (`files`). Calendars and contacts are unsupported.
+- For passive data channels, Clumoove prefers EPSV. With PASV, it uses the validated control-connection host and only the port announced by the server.
+- Containers need outbound access to port 21 or 990 and the FTPS server's configured passive port range. No incoming Docker ports are needed.
+- FTPS does not expose a portable file hash, so Clumoove verifies existence and size after transfer.

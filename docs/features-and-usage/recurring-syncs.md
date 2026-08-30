@@ -1,56 +1,25 @@
 ---
 id: recurring-syncs
 title: Wiederkehrende Syncs und Zeitpläne
-sidebar_position: 3
+sidebar_position: 4
 ---
 
 # Wiederkehrende Sync-Jobs und Zeitpläne
 
-Neben einmaligen Migrationen unterstützt Clumoove das automatische Synchronisieren von Ordnern nach Zeitplan.
+Sync-Jobs gleichen ausgewählte Dateien und Ordner wiederholt ab. Sie unterstützen keine Kalender oder Kontakte; Immich ist für Syncs nicht verfügbar.
 
-:::note Nur für Dateien
-Sync-Jobs verarbeiten ausschließlich Dateien. Kalender und Kontakte werden nicht unterstützt. Immich ist als Sync-Ziel nicht verfügbar.
-:::
+## Modus und Konflikte
 
-## Modusauswahl
+- **Einweg-Sync:** Änderungen der Quelle bestimmen den Zielstand.
+- **Zweiweg-Sync:** Änderungen werden in beide Richtungen abgeglichen. Bei gleichzeitig geänderten Objekten entscheidest du zwischen Quellstand übernehmen, beide Stände durch Umbenennen behalten oder Konflikt überspringen.
+- **Löschweitergabe:** Optional und standardmäßig aus. Mit ihr werden Löschungen an die andere Seite weitergegeben. Ein unvollständiger Scan beendet den Durchlauf, statt Löschungen aus unsicheren Daten abzuleiten.
 
-- Ein-Wege-Sync (`one_way`): Überträgt Änderungen von der Quelle zum Ziel. Die Quelle überschreibt den Zielstand.
-- Zwei-Wege-Sync (`two_way`): Gleicht Änderungen in beiden Richtungen ab. Bei Namenskonflikten greift die gewählte Konfliktstrategie (`SKIP`, `OVERWRITE`, `RENAME`).
-- Löschweitergabe: Optional und standardmäßig deaktiviert. In der Quelle gelöschte Dateien werden im Ziel entfernt (im Zwei-Wege-Modus auch umgekehrt). Ein unvollständiger Scan bricht den Durchlauf ab.
+## Intervall, Leistung und Überlappung
 
-## Intervalle
+Die Oberfläche bietet 5, 15 oder 30 Minuten sowie 1, 6 oder 24 Stunden. Pro Job sind 1–16 Threads und 0–1000 Mbps möglich; `0` bedeutet unbegrenzt. Die Werte für Threads und Bandbreite lassen sich auch während eines Laufs ändern.
 
-Sync-Jobs laufen in festen Intervallen. In der Benutzeroberfläche stehen folgende Werte zur Auswahl:
+Ein Job startet nicht doppelt. Ist er beim nächsten Termin noch `RUNNING`, `INDEXING`, `VERIFYING` oder wegen eines Verbindungsproblems pausiert, wird dieser Termin übersprungen. Nach erfolgreichem Lauf werden die Statistiken und der neue Vergleichsstand zusammen gespeichert.
 
-| Intervall | Wert in Minuten |
-|---|---|
-| 5 Minuten | `5` |
-| 15 Minuten | `15` |
-| 30 Minuten | `30` |
-| 1 Stunde | `60` |
-| 6 Stunden | `360` |
-| 24 Stunden | `1440` |
+## Bestehende Jobs bearbeiten
 
-Abweichende Werte werden beim Speichern abgewiesen (`SYNC_INTERVAL_INVALID`).
-
-## Bandbreitenbegrenzung
-
-Pro Sync-Job kann ein Bandbreitenlimit zwischen 0 und 1000 Mbps eingestellt werden (0 bedeutet unbegrenzt). Änderungen werden auch während eines laufenden Durchlaufs übernommen.
-
-## Überlappungsschutz
-
-Der Scheduler verhindert parallele Ausführungen desselben Jobs. Läuft ein Sync-Job beim Erreichen des nächsten Intervalls noch, wird der neue Durchlauf übersprungen. Die Status `RUNNING`, `INDEXING`, `VERIFYING` und `PAUSED_CONNECTION_LOSS` verhindern einen Neustart.
-
-## Bestehende Sync-Jobs bearbeiten
-
-Angelegte Sync-Jobs lassen sich im **Sync-Dashboard** über die Schaltfläche **Bearbeiten** anpassen:
-
-- Quellpfade: Ordner und Dateien auswählen oder abwählen.
-- Zielverzeichnis: Zielordner anpassen.
-- Modus und Optionen: Wechsel zwischen Ein-Wege- (`one_way`) und Zwei-Wege-Sync (`two_way`), Löschweitergabe umschalten oder Konfliktstrategie (`SKIP`, `OVERWRITE`, `RENAME`) ändern.
-- Intervall: Wert aus der Tabelle oben wählen.
-- Bandbreite: Limit anpassen.
-
-:::warning Verbindungsdaten sind nicht änderbar
-Die Quell- und Zielverbindungen (Speicheranbieter, URL, Zugangsdaten, Tokens) bleiben nach dem Erstellen unverändert. Bei geänderten Zugangsdaten muss ein neuer Sync-Job angelegt werden. Änderungen an Pfaden oder Modus setzen den Speicherzustand (`sync_state`) zurück, sodass der nächste Durchlauf den Stand neu ermittelt. Das Bearbeiten ist nur im Status `IDLE` möglich.
-:::
+Bearbeite einen `IDLE`-Job im Sync-Dashboard, um Pfade, Zielordner, Richtung, Löschweitergabe, Konfliktstrategie oder Intervall zu ändern. Solche Änderungen setzen den Vergleichsstand zurück; der nächste Lauf erstellt einen frischen Ausgangsstand. Ändere Zugangsdaten dagegen in der zugehörigen gespeicherten Verbindung oder lege einen neuen Job an.

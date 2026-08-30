@@ -6,11 +6,26 @@ sidebar_position: 2
 
 # Frequently Asked Questions (FAQ)
 
-### Are my credentials stored securely?
-Yes! Credentials are encrypted in PostgreSQL using **AES-256-GCM** and only decrypted in-memory by workers.
+### Are credentials stored in plaintext?
 
-### Does Clumoove store files on disk?
-No! File streams are buffered directly in RAM (Zero Disk Retention).
+No. Passwords, app tokens, OAuth tokens, and session data are stored encrypted. Clumoove decrypts them only in the process that needs them and only for the necessary time.
 
-### How are network drops handled?
-Workers utilize exponential backoff (`10 * 3^attempt` seconds) and automatically resume interrupted transfers.
+### Does Clumoove keep files on disk between endpoints?
+
+Normal migrations and syncs stream files through memory. Backups are the exception: they intentionally store deduplicated immutable pack files in your selected backup repository.
+
+### What happens after a connection interruption?
+
+Tasks retry with increasing delays. With a persistent connection loss, the job pauses and can resume after a successful reconnection. Individual indexing errors appear in the report without stopping the remaining paths.
+
+### Can I restore a backup snapshot safely?
+
+Yes, if you inspect the mandatory preview. It is read-only and shows conflicts before execution. Files are written to the target only after you explicitly confirm it.
+
+### Can Clumoove operate on a local network?
+
+Yes. Local Storage, SMB, SFTP, MinIO, and self-hosted Nextcloud, OpenCloud, WebDAV, and Seafile instances can operate internally. Leave `MIGRATION_BLOCK_PRIVATE=0` when private networks must be reachable; loopback and link-local targets are always blocked.
+
+### Can multiple workers run at once?
+
+Yes. Workers safely share the PostgreSQL task queue. Plan enough PostgreSQL connections and scale the `migration-worker` Compose service.

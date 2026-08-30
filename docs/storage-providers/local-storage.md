@@ -1,29 +1,27 @@
 ---
 id: local-storage
 title: Local Storage (Lokaler Speicher)
-sidebar_position: 12
+sidebar_position: 15
 ---
 
 # Lokaler Dateisystem-Speicher
 
-Clumoove kann Dateien direkt auf dem lokalen Dateisystem des Servers lesen und schreiben.
+Local Storage stellt jedem Benutzer einen isolierten Bereich auf dem Server bereit. Es benötigt weder URL noch Benutzername noch Passwort und unterstützt ausschließlich Dateien.
 
-:::note Eigenschaften und Einschränkungen
-- Isolierung: Unter Unix/Linux arbeitet der lokale Speicher strikt innerhalb des Stammverzeichnisses `LOCAL_STORAGE_ROOT/users/<user-id>`. Pfadabweichungen und symbolische Links außerhalb dieses Verzeichnisses sind unterbunden.
-- Freischaltung in der Benutzeroberfläche: Die Option **Local Storage** steht zur Verfügung, sobald `LOCAL_STORAGE_ROOT` in der Umgebungskonfiguration gesetzt ist.
-- Windows-Hosts: Schreibvorgänge auf dem lokalen Dateisystem sind unter Windows derzeit eingeschränkt.
-- Ressourcen-Typen: Es werden ausschließlich Dateien unterstützt (`files`). Kalender und Kontakte sind nicht verfügbar.
-:::
+Auf Unix-artigen Hosts begrenzt Clumoove jeden Zugriff auf `LOCAL_STORAGE_ROOT/users/<user-id>` und verhindert Pfadausbrüche sowie Symlink-Austauschrennen. Erstelle keine Verbindung ohne den authentifizierten Benutzerkontext.
 
 ## Konfiguration
 
-Das Stammverzeichnis im Container (`LOCAL_STORAGE_ROOT=/clumoove`) ist vorgegeben. Über die `.env` wird der Pfad auf dem Host-System definiert:
+Die Compose-Dateien setzen im Container `LOCAL_STORAGE_ROOT=/clumoove`. Wähle über `.env` das zu mountende Host-Verzeichnis:
 
 ```env
-# Host-Verzeichnis, das im Container eingebunden wird.
-# Beispiel (Windows): LOCAL_STORAGE_HOST_PATH=D:/clumoove-data
-# Beispiel (Linux):   LOCAL_STORAGE_HOST_PATH=/srv/clumoove-data
+# Windows: D:/clumoove-data
+# Linux:   /srv/clumoove-data
 LOCAL_STORAGE_HOST_PATH=./local-storage
 ```
 
-Nach einem Neustart der Container steht **Local Storage** in den Verbindungseinstellungen zur Auswahl. Zugriffe sind auf das Verzeichnis des jeweiligen Benutzerkontos beschränkt.
+Nach dem Neustart steht **Local Storage** in den Verbindungen zur Verfügung. Der Anbieter ist keine allgemeine Server-Dateisystemansicht: Jeder Benutzer sieht nur seinen eigenen Namespace.
+
+:::warning Windows
+Verändernde Local-Storage-Operationen sind auf Windows bewusst nicht verfügbar, bis eine gleichwertige handle-basierte Absicherung besteht.
+:::

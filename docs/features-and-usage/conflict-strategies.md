@@ -1,27 +1,23 @@
 ---
 id: conflict-strategies
 title: Konfliktstrategien (SKIP, OVERWRITE, RENAME)
-sidebar_position: 2
+sidebar_position: 3
 ---
 
 # Konfliktstrategien bei Dateikollisionen
 
-Wenn am Zielort bereits eine Datei mit identischem Namen existiert, wendet Clumoove die gewählte Konfliktstrategie an. Zuvor werden Dateinamen bereinigt und Konflikte bei Groß- und Kleinschreibung aufgelöst.
+Wenn bereits ein Zielobjekt mit demselben Namen existiert, bereinigt Clumoove zunächst den Dateinamen und behandelt Kollisionen auf Zielen ohne Groß-/Kleinschreibungsunterscheidung. Danach gilt die ausgewählte Strategie.
 
-## 1. `SKIP` (Überspringen)
+| Strategie | Wirkung |
+|---|---|
+| `SKIP` | Gleiche Dateien werden übersprungen; bei einem existierenden, aber abweichenden Ziel bleibt dieses unverändert und die Aufgabe wird als übersprungen bzw. konfliktbehaftet erfasst. |
+| `OVERWRITE` | Der Quellstand ersetzt den Zielstand. Bei atomarem Umbenennen lädt Clumoove zunächst nach `.tmp` und fördert erst nach erfolgreichem Transfer; andere Ziele schreiben direkt in den Zielpfad. |
+| `RENAME` | Der Quellstand bleibt erhalten und erhält bei Bedarf einen Suffix wie `_1`. Clumoove probiert höchstens 100 Namen. |
 
-Prüft die Dateigröße am Zielort. Existiert die Datei und stimmt ihre Größe überein, wird der Upload übersprungen. Dies eignet sich für die Wiederholung abgebrochener Übertragungen.
+## Anbieterabhängige Grenzen
 
-## 2. `OVERWRITE` (Überschreiben)
-
-Lädt die neue Datei zunächst in eine temporäre Datei (`filename.tmp`) auf dem Zielserver hoch. Nach erfolgreichem Stream und Prüfsummen- oder Größen-Check wird die Datei atomar umbenannt, sofern der Speicheranbieter dies unterstützt. Dadurch bleibt bei Verbindungsabbrüchen die ursprüngliche Datei erhalten.
-
-Speicheranbieter ohne Unterstützung für atomares Umbenennen (S3, Seafile und Immich) schreiben direkt auf den Zielpfad. Immich unterstützt `OVERWRITE` nicht nativ und nutzt stattdessen das Verhalten von `SKIP`.
-
-## 3. `RENAME` (Umbenennen)
-
-Erstellt bei Namenskonflikten automatisch eine neue Datei mit laufender Nummer. Aus `dokument.pdf` wird `dokument_1.pdf` (bis zu 100 Versuche). Es werden keine bestehenden Dateien überschrieben. Für Immich steht `RENAME` nicht zur Verfügung.
+S3, Seafile und Koofr können das temporäre Objekt nicht atomar zum endgültigen Namen fördern; `OVERWRITE` schreibt dort direkt. Immich erkennt Duplikate nativ und unterstützt für Migrationen ausschließlich dieses `SKIP`-Verhalten – kein Überschreiben oder Umbenennen.
 
 :::note Kalender und Kontakte
-Kalender (CalDAV) und Kontakte (CardDAV) werden bei Einzel-Migrationen unabhängig von der gewählten Strategie immer überschrieben (`OVERWRITE`). Bei Sync-Jobs werden Kalender und Kontakte nicht verarbeitet.
+Kalender und Kontakte werden bei Migrationen immer überschrieben. Sync-Jobs unterstützen nur Dateien.
 :::

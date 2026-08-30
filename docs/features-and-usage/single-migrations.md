@@ -6,22 +6,19 @@ sidebar_position: 1
 
 # Einmalige Migrationen durchführen
 
-Eine Migration kopiert Dateien, Ordnerstrukturen, Kalender oder Kontakte von einem Quellspeicher zu einem Zielspeicher.
+Eine Migration überträgt einmalig ausgewählte Dateien und Ordner. Nextcloud und Google Drive können zusätzlich Kalender und Kontakte übertragen. Immich unterstützt ausschließlich Dateien und nur bei einmaligen Migrationen.
 
-## 1. Migration konfigurieren
+## Migration einrichten
 
-1. Klicke im Dashboard auf **Neue Migration erstellen**.
-2. Wähle das Quellprofil aus und markiere die Ordner im Dateibrowser.
-3. Wähle das Zielprofil aus und gib den Zielordner an.
-4. Wähle die Ressourcen-Typen aus:
-   - `Dateien`: Durchsucht und überträgt Ordner und Dateien.
-   - `Kalender`: Überträgt VCALENDAR-Einträge.
-   - `Kontakte`: Überträgt VCARD-Kontakte.
-5. Stelle die Anzahl paralleler Übertragungsthreads ein (1 bis 16).
+1. Starte im Dashboard eine neue Übertragung und verbinde Quelle sowie Ziel oder wähle gespeicherte [Verbindungen](./connection-profiles.md).
+2. Wähle im Browser die zu übertragenden Pfade und am Ziel den Stammordner.
+3. Lege Ressourcen, Konfliktstrategie, Threads (1–16) und optional eine Bandbreitengrenze fest.
+4. Starte sofort oder aktiviere einen einmaligen Zeitpunkt. Geplante Migrationen werden zu diesem Zeitpunkt indexiert und ausgeführt.
 
-## 2. Fortschritt und Überwachung
+`SKIP`, `OVERWRITE` und `RENAME` sind in der [Konfliktstrategie-Referenz](./conflict-strategies.md) beschrieben. Kalender und Kontakte werden immer überschrieben, damit keine veralteten dynamischen Daten erhalten bleiben.
 
-Nach dem Start zeigt die Detailseite den Fortschritt in Echtzeit an:
-- Übertragene Dateien und Datenrate
-- Gesamtzahl indizierter, übertragener, übersprungener und fehlgeschlagener Dateien
-- Fehlerprotokolle für einzelne Ordner
+## Fortschritt, Steuerung und Bericht
+
+Die Detailansicht zeigt Dateien, Bytes, aktive Transfers und Fehler live über eine angemeldete Verbindung. Je nach Status kannst du pausieren, fortsetzen oder abbrechen und die Thread-Anzahl bzw. das Bandbreitenlimit anpassen.
+
+Fehler beim Indexieren einzelner Pfade halten die gesamte Migration nicht an. Nach Abschluss steht ein CSV-Bericht mit fehlgeschlagenen Aufgaben und Indexierungsfehlern bereit. Der [Integritätscheck](./verification.md) erklärt, welche Prüfungen nach einem Transfer erfolgen.

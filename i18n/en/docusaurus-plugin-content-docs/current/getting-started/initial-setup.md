@@ -1,42 +1,35 @@
 ---
 id: initial-setup
-title: Initial Setup & Admin Bootstrap
+title: Initial setup and administrator setup
 sidebar_position: 3
 ---
 
-# Initial Setup & Admin Bootstrap
+# Initial setup and administrator setup
 
-After fresh installation, Clumoove enters setup mode.
+While no user exists, Clumoove presents the initial administrator-account setup on first visit.
 
-## 1. Initial Administrator Account
+## First administrator account
 
-On first accessing the web UI (`http://localhost:3001`), Clumoove prompts you to create the initial administrator account.
+Enter an email address, username, and password of at least 12 and no more than 72 bytes. Once created successfully, initial setup is permanently closed. Administrators subsequently create and manage additional accounts in user management.
 
-- **Email**: Administrator email address
-- **Password**: Minimum 12 characters with uppercase, lowercase, numbers, and symbols
-- **Username**: Admin username
-
-:::warning Permanent Lockout
-Once created, the setup endpoint `/api/auth/setup-admin` is **permanently locked** (`403 Forbidden - SETUP_ALREADY_COMPLETED`). Additional users can only be created by an Admin under **Settings > User Management**.
+:::warning One-time operation
+The setup endpoint cannot be used after the first account exists. Do not delete database tables simply to run setup again.
 :::
 
-## 2. Enable Two-Factor Authentication (TOTP)
+## Two-factor authentication
 
-Admin accounts should immediately enable 2FA:
-1. Navigate to **Profile & Security > 2FA Settings**.
-2. Scan the QR code using an authenticator app (e.g. Google Authenticator, 2FAS, Bitwarden).
-3. Verify with a 6-digit code and securely store the single-use **recovery backup codes**.
+TOTP 2FA is particularly recommended for administrator accounts.
 
-## 3. Configure Instance Email Server (SMTP)
+1. Open **Profile & security** and begin 2FA setup.
+2. Scan the QR code with an authenticator app.
+3. Confirm the six-digit code and keep the one-time recovery codes offline.
 
-To enable password resets, email change verifications, and user reports, the administrator should set up the system mailer:
+After five failed TOTP attempts, Clumoove locks further attempts for 15 minutes.
 
-1. Navigate to **Admin Settings > Email Server (SMTP)**.
-2. Provide host, port (e.g. 587 or 465), credentials, sender address, and sender name.
-3. Click **Test SMTP Connection**.
-4. Once saved, settings are stored AES-256-GCM encrypted in the database.
+## Set up email and OAuth centrally
 
-:::note No .env Configuration
-The email server is intentionally **not** configured via `SMTP_*` environment variables. It is managed dynamically and securely by administrators via the web interface.
-:::
+In **Administration → System**, manage the instance mailer and OAuth providers. SMTP credentials and OAuth client secrets are stored AES-256-GCM encrypted in PostgreSQL; `SMTP_*` and OAuth-client environment variables are not used.
 
+- SMTP must use TLS or STARTTLS with TLS 1.2+. Test the connection before saving.
+- Enter the client ID and secret for Google, OneDrive Personal, Dropbox, and HiDrive in the admin area.
+- The OAuth redirect URI is fixed: `<scheme>://<host>/api/oauth/callback`. Copy exactly the displayed value to the provider console.

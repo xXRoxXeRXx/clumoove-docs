@@ -6,102 +6,60 @@ sidebar_position: 2
 
 # Installation und Docker Compose
 
-Clumoove wird in Docker-Containern betrieben. Ein Setup besteht aus PostgreSQL, Redis, dem API-Gateway, Migration-Workern und der Frontend-Oberfläche.
+Ein Clumoove-Stack besteht aus PostgreSQL, Redis, API, mindestens einem Worker und der Weboberfläche. PostgreSQL und Redis werden nicht auf Host-Ports veröffentlicht.
 
 ## Voraussetzungen
 
-- Docker Engine ab Version 20.10 und Docker Compose v2
-- Mindestens 2 GB RAM und 2 CPU-Kerne
-- Netzwerkanbindung zu den Quell- und Zielspeichern
+- Docker Engine und Docker Compose v2
+- mindestens 2 CPU-Kerne und 2 GB RAM für einen kleinen Testbetrieb
+- Netzwerkzugriff vom API- und Worker-Container auf die verwendeten Speicheranbieter
 
-## 1. Repository klonen und vorbereiten
+## 1. Repository und Schlüssel vorbereiten
 
 ```bash
 git clone https://github.com/xXRoxXeRXx/clumoove.git
 cd clumoove
 cp .env.example .env
+openssl rand -base64 32 # zweimal ausführen
 ```
 
-## 2. Umgebungsvariablen konfigurieren (`.env`)
-
-Erzeuge zwei voneinander unabhängige, zufällige Schlüssel:
-
-```bash
-# Linux/macOS
-openssl rand -base64 32
-```
-
-Trage die Werte in die Datei `.env` ein:
+Trage zwei unterschiedliche Zufallswerte und sichere Datenbank- und Redis-Passwörter in `.env` ein:
 
 ```env
-# AES-256-GCM-Verschlüsselungsschlüssel für Passwörter und Tokens.
-# Jede Länge wird akzeptiert (intern per SHA-256 auf 32 Byte normalisiert).
-ENCRYPTION_SECRET_KEY=DeinGenerierterBase64Schluessel=
-
-# HMAC-Schlüssel für JWT-Sitzungen (muss sich von ENCRYPTION_SECRET_KEY unterscheiden).
-# Muss mindestens 32 Bytes lang sein.
-JWT_SECRET_KEY=DeinZweiterGenerierter32ByteBase64Schluessel=
-
-# Redis-Passwort (kein Standardwert).
-REDIS_PASSWORD=EinStarkesEinzigartigesPasswort999!
-
-# PostgreSQL-Zugangsdaten (nur für Docker Compose). Bei öffentlich erreichbaren
-# Hosts muss ein sicheres Passwort gesetzt sein (postgres:postgres wird verweigert).
-DB_USER=postgres
-DB_PASSWORD=EinStarkesPostgresPasswort
+ENCRYPTION_SECRET_KEY=<erster-zufallswert>
+JWT_SECRET_KEY=<anderer-zufallswert>
+REDIS_PASSWORD=<starkes-einzigartiges-passwort>
+DB_PASSWORD=<starkes-postgresql-passwort>
 ```
 
-### Optionale Variablen
+API und Worker verweigern den Start ohne wirksamen Verschlüsselungs- bzw. Redis-Schlüssel. Die API verlangt zusätzlich einen mindestens 32 Byte langen JWT-Schlüssel, der nicht dem Verschlüsselungsschlüssel entspricht.
 
-```env
-# Lokaler Dateisystem-Speicher (Host-Verzeichnis wird in den Container gemountet).
-LOCAL_STORAGE_HOST_PATH=./local-storage
+## 2. Optionale Konfiguration
 
-# Auf 1 setzen, wenn die API hinter einem Reverse-Proxy (z. B. Nginx, Traefik, Caddy) läuft.
-# Erforderlich für korrekte IP-Erkennung und HTTPS-Header-Validierung.
-TRUSTED_PROXY=0
+| Variable | Zweck |
+|---|---|
+| `LOCAL_STORAGE_HOST_PATH` | Host-Verzeichnis für den isolierten Local-Storage-Anbieter |
+| `TRUSTED_PROXY=1` | Nur hinter einem vertrauenswürdigen Reverse Proxy, der eingehende `X-Forwarded-*`-Header bereinigt |
+| `MIGRATION_BLOCK_PRIVATE=1` | Sperrt zusätzlich Verbindungen zu RFC1918-/ULA-Netzen; für interne Self-Hosted-Speicher normalerweise `0` lassen |
+| `CLUMOOVE_API_URL` | Origin einer getrennten Produktions-API, z. B. `https://api.example.com`; für Same-Origin-Proxy leer lassen |
+| `CORS_ALLOWED_ORIGIN` | Passende SPA-Origin bei einer getrennten Produktions-API |
+| `MAX_THREADS` | Maximale parallele Worker-Aufgaben pro Prozess (Produktion standardmäßig 50, Entwicklung 16) |
+| `MAX_BACKUP_PACK_WRITERS` / `MAX_RESTORE_PACK_READERS` | Worker-Limits von 1 bis 4 für Backup-Packs bzw. vollständige Pack-Lesevorgänge |
 
-# SSRF-Schutz: Auf 1 setzen, um ausgehende Verbindungen zu privaten RFC1918-Netzwerken zu blockieren.
-# Standard 0 erlaubt Selbsthosting und interne Server im lokalen Netzwerk.
-MIGRATION_BLOCK_PRIVATE=0
-
-# Produktions-API-Origin für das Frontend. Leer lassen für Same-Origin-Reverse-Proxy.
-# Muss eine vollständige URL sein (z. B. https://api.example.com).
-CLUMOOVE_API_URL=
-
-# Erlaubte CORS-Origin für API-Anfragen in Produktion (z. B. https://clumoove.example.com).
-CORS_ALLOWED_ORIGIN=
-
-# Frontend-Basis-URL für E-Mail-Links.
-FRONTEND_URL=http://localhost:5173
-
-# Maximale Anzahl paralleler Worker-Tasks pro Prozess (Standard: 50 in Produktion, 16 in Entwicklung).
-MAX_THREADS=50
-
-# Maximale Dauer in Minuten für die Ordner-Indexierung (Standard: 60).
-INDEXING_TIMEOUT_MINUTES=60
-```
-
-:::danger Startbedingungen
-API-Server und Worker starten nicht, wenn:
-- `ENCRYPTION_SECRET_KEY` fehlt.
-- `JWT_SECRET_KEY` fehlt, kürzer als 32 Bytes ist oder mit `ENCRYPTION_SECRET_KEY` identisch ist.
-- `REDIS_PASSWORD` fehlt oder ein bekannter Standardwert ist.
-- die Datenbank-Verbindung `postgres:postgres@` auf einem öffentlich erreichbaren Host verwendet wird.
-:::
-
-:::note OAuth-Anbieter im Web-Interface konfigurieren
-Die Zugangsdaten für Google, OneDrive, Dropbox und HiDrive werden nicht über Umgebungsvariablen gesetzt. Administratoren tragen sie nach der Erstinstallation unter **Administration > System > OAuth-Anbieter** ein. Die Zugangsdaten werden verschlüsselt in der Datenbank abgelegt. Die OAuth-Redirect-URI lautet `<schema>://<host>/api/oauth/callback` und wird in der Verwaltungsoberfläche angezeigt. Details dazu stehen in der [Ersteinrichtung](./initial-setup.md).
-:::
+Die OAuth-Anbieter werden nach der Installation im Admin-Bereich konfiguriert, nicht über `.env`.
 
 ## 3. Container starten
 
 ```bash
-docker compose up -d
+# Produktion: lokale Produktions-Images bauen
+docker compose up --build -d
+
+# Entwicklung: Go-Hot-Reload und Vite-HMR
+docker compose -f docker-compose.dev.yml up --build -d
 ```
 
-Nach dem Start sind folgende Dienste erreichbar:
-- Web-Oberfläche: `http://localhost:3001`
-- API-Backend: `http://localhost:8001`
+Danach ist die Weboberfläche unter `http://localhost:3001` und die API unter `http://localhost:8001` erreichbar. Für mehrere Worker kannst du den Dienst skalieren, etwa mit `docker compose up --scale migration-worker=4 -d`; passe bei Bedarf `POSTGRES_MAX_CONNECTIONS` an.
 
-Die Container-Ports sind in `docker-compose.yml` definiert (Frontend `3001:3000`, API `8001:8000`). PostgreSQL und Redis sind nur intern für die Container erreichbar.
+## Reverse Proxy und HTTPS
+
+Bei einer produktiven Veröffentlichung setze HTTPS am Reverse Proxy durch und setze `TRUSTED_PROXY=1`. Bleibt `CLUMOOVE_API_URL` leer, proxyt das Frontend `/api` same-origin. Bei einer separaten API-Origin muss `CLUMOOVE_API_URL` genau diese Origin enthalten und `CORS_ALLOWED_ORIGIN` auf die öffentliche SPA-Origin zeigen.

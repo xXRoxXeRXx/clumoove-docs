@@ -6,13 +6,13 @@ sidebar_position: 1
 
 # Clumoove Dokumentation
 
-Clumoove ist eine selbstgehostete Software für Cloud-Migrationen und Synchronisationen zwischen verschiedenen Speicheranbietern. Unterstützt werden Nextcloud, OpenCloud, WebDAV, S3, Google Drive, OneDrive Personal, Dropbox, HiDrive, MagentaCLOUD, Immich, Seafile, MEGA, SMB, SFTP, FTPS und lokaler Speicher.
+Clumoove ist eine selbstgehostete Plattform für einmalige Migrationen, wiederkehrende Datei-Synchronisationen und versionierte Backups. Alle Jobs und gespeicherten Verbindungen gehören genau einem Benutzerkonto.
 
-:::note Eigenschaften
-- Übertragungen zwischen 16 unterstützten Cloud- und Netzwerkspeichern
-- Aufgaben-Warteschlange auf PostgreSQL-Basis (`SELECT FOR UPDATE SKIP LOCKED`)
-- 3-Wege-Prüfsummenvalidierung (SHA-1, MD5, SHA-256, QuickXor) mit Größen-Fallback
-- AES-256-GCM-Verschlüsselung für Zugangsdaten, SSRF-Schutz, 2FA und Benutzerrollen
+:::tip Was Clumoove abdeckt
+- 17 Speicheranbieter für Dateien; Nextcloud und Google Drive zusätzlich für Kalender und Kontakte
+- einmalige oder zeitgesteuerte Migrationen, ein- und zweiseitige Sync-Jobs sowie geplante Snapshots
+- verschlüsselte Verbindungsprofile, ein profilgebundener Dateimanager und Live-Fortschritt
+- Prüfsummenvergleich, Größen-Fallback und exportierbare CSV-Berichte
 :::
 
 ## Schnellnavigation
@@ -20,5 +20,16 @@ Clumoove ist eine selbstgehostete Software für Cloud-Migrationen und Synchronis
 - [Installation mit Docker Compose](./installation.md)
 - [Ersteinrichtung für Administratoren](./initial-setup.md)
 - [Speicheranbieter verbinden](../storage-providers/index.md)
-- [Migrationen und Sync-Jobs](../features-and-usage/single-migrations.md)
+- [Migrationen, Syncs, Backups und Wiederherstellungen](../features-and-usage/single-migrations.md)
+- [Verbindungen und Dateimanager](../features-and-usage/connection-profiles.md)
 - [Fehlercodes und Behebung](../troubleshooting/common-errors.md)
+
+## Die drei Arbeitsabläufe
+
+| Arbeitsablauf | Zweck | Zeitplanung |
+|---|---|---|
+| Migration | Einmalig ausgewählte Dateien, Ordner, Kalender oder Kontakte übertragen | sofort oder zu einem einmaligen Zeitpunkt |
+| Synchronisation | Dateiänderungen regelmäßig ein- oder zweiseitig abgleichen | Intervall von 5 Minuten bis 24 Stunden |
+| Backup | Punkt-in-Zeit-Snapshots mit Deduplizierung anlegen und später wiederherstellen | Cron-Zeitplan in einer IANA-Zeitzone |
+
+Die [Architekturübersicht](./architecture.md) erklärt, wie API, Worker, PostgreSQL und Redis diese Abläufe absichern.

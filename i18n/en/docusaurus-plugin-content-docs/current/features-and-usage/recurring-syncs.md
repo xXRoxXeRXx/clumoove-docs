@@ -1,58 +1,25 @@
 ---
 id: recurring-syncs
-title: Recurring Sync Jobs & Schedules
-sidebar_position: 3
+title: Recurring syncs and schedules
+sidebar_position: 4
 ---
 
-# Recurring Sync Jobs & Schedules
+# Recurring sync jobs and schedules
 
-In addition to one-time migrations, Clumoove enables automatic folder synchronization on a recurring schedule.
+Sync jobs repeatedly compare selected files and folders. They do not support calendars or contacts; Immich cannot be used for sync.
 
-:::note Sync is Strictly File-Based
-Sync jobs work **exclusively with files** (`files`). Calendars and contacts are not supported in sync jobs (the rule that calendars/contacts are always overwritten applies only to **single migrations**). Immich as a sync target is not supported.
-:::
+## Mode and conflicts
 
-## Mode Selection
+- **One-way sync:** changes from the source determine the target state.
+- **Two-way sync:** changes are compared in both directions. For concurrently changed objects, choose to use the source state, preserve both states by renaming, or skip the conflict.
+- **Delete propagation:** optional and disabled by default. It propagates deletions to the other side. An incomplete scan stops the run instead of inferring deletions from uncertain data.
 
-- **One-Way Sync (`one_way`)**: Mirrors changes from source to target (source always wins; conflict strategy is not triggered).
-- **Two-Way Sync (`two_way`)**: Synchronizes changes bidirectionally. Here, the selected conflict strategy (`SKIP`, `OVERWRITE`, `RENAME`) resolves collisions.
-- **Delete Propagation**: Optional (disabled by default). Files deleted at the source are removed from the target; in two-way mode, vice versa as well. An incomplete scan fails the run rather than forging deletions.
+## Interval, performance, and overlap
 
-## Intervals
+The UI offers 5, 15, or 30 minutes and 1, 6, or 24 hours. Each job supports 1–16 threads and 0–1000 Mbps; `0` is unlimited. Thread and bandwidth values can be changed while a run is active.
 
-Sync jobs run at fixed intervals. The Web UI offers the following selectable options:
+A job never starts twice. If it is `RUNNING`, `INDEXING`, `VERIFYING`, or paused due to a connection failure at the next due time, the scheduler skips that occurrence. After a successful run, statistics and the new comparison baseline are stored together.
 
-| Interval | Value |
-|---|---|
-| 5 Minutes | `5` |
-| 15 Minutes | `15` |
-| 30 Minutes | `30` |
-| 1 Hour | `60` |
-| 6 Hours | `360` |
-| 24 Hours | `1440` |
+## Edit existing jobs
 
-Other interval values are rejected when editing (`SYNC_INTERVAL_INVALID`).
-
-## Bandwidth Limits (Mbps)
-
-You can set a **live bandwidth limit** (0 to 1000 Mbps; 0 = unlimited) per sync job, which is updated in real-time even during an active sync run (Redis Pub/Sub notifies active workers without requiring a process restart).
-
-## Overlap Protection
-
-The Clumoove scheduler automatically prevents duplicate job execution: If a 60-minute sync run is still active after 60 minutes, the next run is skipped and the subsequent execution time is calculated. Statuses `RUNNING`, `INDEXING`, `VERIFYING`, and `PAUSED_CONNECTION_LOSS` block a new execution start.
-
----
-
-## Editing Existing Sync Jobs
-
-Existing sync jobs do not need to be deleted and recreated when requirements change. In the **Sync Dashboard**, click **Edit** (pencil icon) on a job to open the edit modal. Editable settings include:
-
-- **Adjust Source Paths**: Use the built-in file browser to select or deselect additional folders/files.
-- **Change Target Directory**: Open the target browser to adjust the target directory.
-- **Mode & Options**: Switch between one-way (`one_way`) and two-way sync (`two_way`), enable/disable delete propagation, or change the conflict strategy (`SKIP`, `OVERWRITE`, `RENAME`).
-- **Interval**: Choose one of the allowed intervals listed above.
-- **Bandwidth**: Adjust the live bandwidth limit.
-
-:::warning Non-Editable: Connection Credentials
-The **source and target connections themselves** (provider, URL, username, password, OAuth tokens) **cannot be modified** after creation and are shown as read-only in the edit modal. If credentials change, create a new sync job. Modifying the scope or mode resets the sync state (`sync_state`), so the next run builds a fresh delta. Editing is only permitted when the job is not actively running (`RUNNING`, `INDEXING`, and `VERIFYING` are rejected).
-:::
+Edit an `IDLE` job in the sync dashboard to change paths, target directory, direction, delete propagation, conflict strategy, or interval. Those changes reset the comparison baseline, so the next run builds a fresh one. Change credentials in the saved connection instead, or create a new job.

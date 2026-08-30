@@ -6,33 +6,33 @@ sidebar_position: 1
 
 # Unterstützte Speicheranbieter
 
-Clumoove unterstützt verschiedene Cloud-Speicher, Protokolle und Netzwerkspeicher. Alle Anbieter sind in einer zentralen Liste (`providerRegistry`) definiert.
+Clumoove unterstützt 17 ausgewählte Cloud-, Objekt- und Netzwerkspeicher. Alle Anbieter sind fest freigegeben; nicht unterstützte Anbieterbezeichnungen werden abgewiesen.
 
-## Übersicht der Funktionen
+| Anbieter | Anmeldung | Ressourcen | Integritätsprüfung |
+|---|---|---|---|
+| Nextcloud | Benutzer/App-Passwort | Dateien, Kalender, Kontakte | Größe |
+| OpenCloud | Benutzer/App-Passwort oder Bearer-Token | Dateien | Größe |
+| Seafile | Benutzer/Passwort oder Personal Access Token | Dateien | Größe |
+| MagentaCLOUD | Benutzer/App-Passwort | Dateien | Größe |
+| Koofr | E-Mail/Benutzername + App-Passwort | Dateien | MD5 |
+| Generisches WebDAV | Benutzer/Passwort | Dateien | Größe |
+| Dropbox | OAuth 2.0 | Dateien | Dropbox Content Hash |
+| Google Drive | OAuth 2.0 | Dateien, Kalender, Kontakte | MD5 |
+| OneDrive Personal | OAuth 2.0 | Dateien | QuickXor |
+| STRATO HiDrive | OAuth 2.0 | Dateien | HiDrive-`chash` |
+| S3-kompatibel | Access Key + Secret Key | Dateien | Größe |
+| SMB/CIFS | Benutzer/Passwort | Dateien | Größe |
+| SFTP | Benutzer/Passwort oder Schlüssel + Host-Fingerprint | Dateien | Größe |
+| FTPS | Benutzer/Passwort | Dateien | Größe |
+| Local Storage | keine Zugangsdaten | Dateien | SHA-1 |
+| MEGA | E-Mail/Passwort | Dateien | Größe |
+| Immich | Server-URL + API-Schlüssel | Dateien, einmalige Migration | SHA-1 |
 
-| Speicheranbieter | Typ | OAuth | Dateien | Kalender | Kontakte | Atomares Überschreiben | Verifizierung |
-|---|---|:---:|:---:|:---:|:---:|:---:|---|
-| **Nextcloud** | Cloud / Self-Host | ❌ (App-Passwort) | ✅ | ✅ | ✅ | ✅ | Dateigröße |
-| **OpenCloud** (oCIS) | Cloud / Self-Host | ❌ (App-Passwort/Bearer) | ✅ | ❌ | ❌ | ✅ | Dateigröße |
-| **Google Drive** | Cloud | ✅ | ✅ | ✅ | ✅ | ✅ | Prüfsumme |
-| **OneDrive Personal** | Cloud | ✅ | ✅ | ❌ | ❌ | ✅ | Prüfsumme (QuickXor) |
-| **Dropbox** | Cloud | ✅ | ✅ | ❌ | ❌ | ✅ | Prüfsumme |
-| **STRATO HiDrive** | Cloud | ✅ | ✅ | ❌ | ❌ | ✅ | Prüfsumme |
-| **Telekom MagentaCLOUD** | Cloud | ❌ (WebDAV) | ✅ | ❌ | ❌ | ✅ | Dateigröße |
-| **AWS S3 / MinIO** | Object Storage | ❌ (Access Key) | ✅ | ❌ | ❌ | ❌ | Dateigröße |
-| **Immich** | Fotos / Medien | ❌ (API Key) | ✅ (Bilder/Videos) | ❌ | ❌ | ❌ (Virtuell) | Prüfsumme |
-| **Seafile** | Cloud / Self-Host | ❌ (User/Pass oder Token) | ✅ | ❌ | ❌ | ❌ | Dateigröße |
-| **MEGA** | Cloud | ❌ (E-Mail/Passwort) | ✅ | ❌ | ❌ | ✅ | Dateigröße |
-| **WebDAV** | Standard-Protokoll | ❌ (Basic Auth) | ✅ | ❌ | ❌ | ✅ | Dateigröße |
-| **SMB / SFTP** | Netzwerk-Speicher | ❌ (SSH/SMB Auth) | ✅ | ❌ | ❌ | ✅ | Dateigröße |
-| **FTPS** | Netzwerk-Speicher | ❌ (FTP/TLS Auth) | ✅ | ❌ | ❌ | ✅ | Dateigröße |
-| **Local Storage** | Lokaler Pfad | ❌ | ✅ | ❌ | ❌ | ✅ | Prüfsumme |
+## Gemeinsame Grenzen
 
-:::note Erläuterungen
-- Atomares Überschreiben: Bei Anbietern mit ✅ lädt `OVERWRITE` zunächst eine temporäre Datei (`.tmp`) hoch und benennt sie erst nach erfolgreicher Prüfung um. Bei ❌ wird direkt auf den Zielpfad geschrieben.
-- Verifizierung: *Prüfsumme* vergleicht Hashes der Anbieter (SHA-1, MD5, SHA-256, QuickXor, HIDRIVE). *Dateigröße* vergleicht Dateigrößen, falls der Anbieter keine Hashes bereitstellt.
-- HTTPS-Pflicht: Web-Anbieter (Nextcloud, OpenCloud, WebDAV, Immich, Seafile sowie benutzerdefinierte S3-Endpunkte) erfordern HTTPS.
-- SSRF-Schutz: Verbindungsziele werden gegen interne Adressen geprüft und bei Aktivierung von `MIGRATION_BLOCK_PRIVATE=1` auch in privaten Netzwerken blockiert.
-:::
+- Benutzerdefinierte Web-Anbieter (Nextcloud, OpenCloud, WebDAV, Immich, Seafile und ein eigener S3-Endpunkt) benötigen HTTPS. Klartext-HTTP und Zertifikatsumgehungen sind nicht verfügbar.
+- Loopback- und Link-Local-Ziele werden immer blockiert. `MIGRATION_BLOCK_PRIVATE=1` blockiert zusätzlich private RFC1918-/ULA-Netze.
+- `OVERWRITE` ist bei S3, Seafile und Koofr nicht atomar. Immich verwendet ausschließlich seine native Duplikaterkennung (`SKIP`) und unterstützt weder Überschreiben noch Umbenennen.
+- Immich ist nicht für Syncs, Backups oder Wiederherstellungsziele verfügbar. Local Storage ist ein pro Benutzer isolierter Server-Sandboxspeicher; Veränderungen sind unter Windows nicht verfügbar.
 
-Wähle in der Seitenleiste einen Speicheranbieter aus, um Einrichtungsanleitungen und Formularbeschreibungen anzuzeigen.
+Wähle in der Navigation einen Anbieter für die jeweilige Einrichtung und besondere Anforderungen.

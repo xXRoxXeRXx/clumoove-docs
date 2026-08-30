@@ -26,6 +26,7 @@ const sidebars: SidebarsConfig = {
         'storage-providers/dropbox',
         'storage-providers/hidrive',
         'storage-providers/magentacloud',
+        'storage-providers/koofr',
         'storage-providers/seafile',
         'storage-providers/mega',
         'storage-providers/s3',
@@ -33,6 +34,7 @@ const sidebars: SidebarsConfig = {
         'storage-providers/smb-sftp',
         'storage-providers/ftp',
         'storage-providers/local-storage',
+        'storage-providers/webdav',
       ],
     },
     {
@@ -41,8 +43,11 @@ const sidebars: SidebarsConfig = {
       collapsed: false,
       items: [
         'features-and-usage/single-migrations',
+        'features-and-usage/connection-profiles',
         'features-and-usage/conflict-strategies',
         'features-and-usage/recurring-syncs',
+        'features-and-usage/backups-and-restore',
+        'features-and-usage/file-manager',
         'features-and-usage/verification',
         'features-and-usage/notifications',
       ],

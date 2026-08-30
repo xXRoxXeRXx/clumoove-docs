@@ -6,38 +6,20 @@ sidebar_position: 3
 
 # Audit-Logging und Sicherheitsüberwachung
 
-Sicherheitsrelevante Aktionen werden in der Datenbank-Tabelle `audit_log` protokolliert. Schreibfehler blockieren die ursprüngliche Anfrage nicht.
+Sicherheits- und betriebsrelevante Aktionen werden best-effort in `audit_log` festgehalten. Ein Fehler beim Schreiben des Audit-Logs blockiert die eigentliche Benutzeraktion nicht.
 
-## Protokollierte Ereignisse
+## Erfasste Ereignisse
 
-Die Ereignis-Typen sind im Backend als Konstanten definiert (`db.AuditAction`):
+| Bereich | Beispiele |
+|---|---|
+| Konten | Anmeldung, fehlgeschlagene Anmeldung, Registrierung, Sitzungswiderruf, 2FA-Änderungen |
+| Verbindungen und Dateimanager | Verbindung erstellt, geändert oder gelöscht; Datei-Upload abgeschlossen; Ordner angelegt |
+| Übertragungen | Migrationen und Syncs erstellt, gestartet, pausiert, fortgesetzt, abgeschlossen, fehlgeschlagen oder gelöscht |
+| Backups und Wiederherstellungen | Backup- und Snapshot-Ereignisse, Repository-Prüfungen sowie Erstellung, Vorschau, Start, Abschluss oder Abbruch einer Wiederherstellung |
+| Administration | Benutzer- und Rollenänderungen, Sperrungen sowie System-, SMTP- und OAuth-Anbieter-Einstellungen |
 
-### Authentifizierung und Konten
-- `LOGIN_SUCCESS` / `LOGIN_FAILED`: Erfolgreiche und fehlerhafte Anmeldungen
-- `SESSION_REVOKED`: Widerruf einer Sitzung
-- `REGISTRATION`: Neuregistrierung von Konten
-- `2FA_ENABLED` / `2FA_DISABLED`: Aktivierung und Deaktivierung von 2FA
+Audit-Einträge enthalten keine Passwörter, Tokens oder andere Geheimnisse. Pfade sind ebenfalls kein normaler Bestandteil der Ereignisdetails.
 
-### Benutzerverwaltung
-- `USER_CREATED` / `USER_DELETED`: Erstellung und Löschung von Konten
-- `USER_SUSPENDED` / `USER_REACTIVATED`: Sperrung und Freischaltung von Konten
-- `USER_ROLE_CHANGED`: Änderung der Rolle (`USER` oder `ADMIN`)
+## Zugriff und IP-Adressen
 
-### Migrationen
-- `MIGRATION_CREATED` / `MIGRATION_STARTED` / `MIGRATION_COMPLETED` / `MIGRATION_FAILED`
-- `MIGRATION_PAUSED` / `MIGRATION_RESUMED` / `MIGRATION_CANCELLED` / `MIGRATION_DELETED`
-
-### Sync-Jobs
-- `SYNC_CREATED` / `SYNC_STARTED` / `SYNC_COMPLETED` / `SYNC_FAILED`
-- `SYNC_PAUSED` / `SYNC_RESUMED` / `SYNC_DELETED` / `SYNC_RECOVERED` / `SYNC_UPDATED`
-
-### System
-- `SETTING_UPDATED`: Änderungen an Systemeinstellungen (einschließlich OAuth-Anbietern und SMTP-Einstellungen)
-
-:::note Speicherprofile und Passwörter
-Das Erstellen, Ändern oder Löschen von Verbindungsprofilen wird nicht im Audit-Log erfasst. Auch Anfragen zum Zurücksetzen von Passwörtern werden nicht als eigene Audit-Aktion gespeichert.
-:::
-
-## Bereinigung von IP-Adressen
-
-IP-Adressen werden vor dem Speichern im Audit-Log bereinigt (Entfernen von Steuerzeichen sowie Zeilenumbrüchen zur Vermeidung von Log-Injektionen).
+Nur Administratoren können das Audit-Log einsehen. IP-Werte werden vor dem Speichern von Steuerzeichen und Zeilenumbrüchen bereinigt, um Log-Injektionen zu verhindern.

@@ -1,25 +1,13 @@
 ---
 id: verification
 title: Checksummen-Verifizierung und Berichte
-sidebar_position: 4
+sidebar_position: 7
 ---
 
-# 3-Wege-Hashprüfung und CSV-Export
+# Datenintegrität und CSV-Berichte
 
-Zur Prüfung der Datenintegrität führt Clumoove nach Übertragungen eine Prüfsummenprüfung durch.
+Bei vergleichbaren Anbieter-Hashes vergleicht Clumoove drei Werte: Quelle, den während des Streams berechneten Hash und den vom Ziel gemeldeten Hash. Dabei kommen je nach Anbieter SHA-1, MD5, SHA-256, Dropbox Content Hash, QuickXor oder der HiDrive-Hash zum Einsatz.
 
-## 3-Wege-Hashberechnung
+Nextcloud, OpenCloud, WebDAV, MagentaCLOUD, Seafile, S3, SMB, SFTP, FTPS und MEGA liefern keinen vergleichbaren Zielhash; dort prüft Clumoove Existenz und Dateigröße. ETags gelten nicht als Integritätsnachweis. Details stehen in der [Anbieterübersicht](../storage-providers/index.md).
 
-1. Quell-Prüfsumme: Berechnet den Hash der Quelldatei während des Datenstreams im Arbeitsspeicher (SHA-1, MD5, SHA-256, QuickXor oder HIDRIVE-Hash, je nach Anbieter).
-2. Ziel-Prüfsumme: Fragt nach dem Upload die Prüfsumme beim Zielspeicher ab (z. B. OneDrive QuickXor oder HiDrive `chash`).
-3. Fallback auf Dateigröße: Falls Prüfsummen zwischen verschiedenen Anbietern nicht vergleichbar sind (wie bei Nextcloud, WebDAV, MagentaCLOUD, Seafile oder MEGA), wird die Dateigröße und Existenz verglichen. ETags werden nicht als Prüfsumme gewertet.
-
-## Automatische Verifizierung
-
-Der Verifizierungsdienst (`RunChecksumVerifier`) prüft alle 10 Sekunden Migrationen und Sync-Jobs im Status `VERIFYING`. Eine Datenbanksperre stellt sicher, dass jeder Durchlauf nur von einem Worker ausgeführt wird.
-
-## CSV-Prüfbericht
-
-Nach Abschluss einer Migration steht im Dashboard ein CSV-Prüfbericht zum Download bereit (`GET /api/migration/{id}/report`):
-- Enthält alle fehlgeschlagenen Übertragungen und Indexierungsfehler.
-- Formel-Zeichen (`=`, `+`, `-`, `@`, Tab, CR) werden am Zellenanfang entschärft, um Formelinjektionen in Tabellenkalkulationen zu verhindern.
+Nach dem Transfer läuft die Verifizierung automatisch. Bei Migrationen und Syncs erscheint anschließend ein CSV-Bericht mit fehlgeschlagenen Aufgaben und Indexierungsfehlern. Clumoove entschärft Formelzeichen am Anfang von CSV-Zellen, damit Dateinamen und Serverfehler nicht als Tabellenformeln ausgeführt werden.
