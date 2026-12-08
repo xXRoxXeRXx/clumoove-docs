@@ -18,6 +18,6 @@ Clumoove encrypts secrets with AES-256-GCM. Lists never reveal passwords, tokens
 
 ## OAuth connections and changes
 
-Google, OneDrive Personal, Dropbox, and HiDrive use the OAuth dialog. An administrator must first configure the provider client in **Administration → System**. Clumoove refreshes valid refresh tokens before expiry; re-authorize a connection if the provider revokes access.
+Google, Microsoft OneDrive, Microsoft SharePoint, Dropbox, Box, and HiDrive use the OAuth dialog. An administrator must first configure the provider client in **Administration → System** (SharePoint reuses the OneDrive app). Clumoove refreshes valid refresh tokens before expiry; re-authorize a connection if the provider revokes access.
 
 You can edit, test, or delete a profile. Existing and historical jobs retain their encrypted credential snapshot, so removing a profile does not retroactively make them unusable.

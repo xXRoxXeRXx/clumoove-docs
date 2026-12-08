@@ -31,5 +31,5 @@ Nach fünf fehlgeschlagenen TOTP-Versuchen sperrt Clumoove weitere Versuche für
 Unter **Administration → System** verwaltest du den Instanz-Mailer und die OAuth-Anbieter. SMTP-Daten sowie OAuth-Client-Geheimnisse werden verschlüsselt in der Datenbank gespeichert; `SMTP_*`- oder OAuth-Client-Umgebungsvariablen werden nicht verwendet.
 
 - SMTP muss TLS oder STARTTLS mit TLS 1.2+ verwenden. Teste die Verbindung vor dem Speichern.
-- Für Google, OneDrive Personal, Dropbox und HiDrive trägst du Client-ID und Client-Secret im Admin-Bereich ein.
+- Für Google, OneDrive (gemeinsam genutzt von SharePoint), Dropbox, Box und HiDrive trägst du Client-ID und Client-Secret im Admin-Bereich ein.
 - Die OAuth-Redirect-URI ist fest: `<scheme>://<host>/api/oauth/callback`. Übernimm genau den dort angezeigten Wert in die Anbieter-Konsole.

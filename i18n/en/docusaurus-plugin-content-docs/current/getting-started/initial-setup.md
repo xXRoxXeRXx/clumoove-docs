@@ -31,5 +31,5 @@ After five failed TOTP attempts, Clumoove locks further attempts for 15 minutes.
 In **Administration → System**, manage the instance mailer and OAuth providers. SMTP credentials and OAuth client secrets are stored AES-256-GCM encrypted in PostgreSQL; `SMTP_*` and OAuth-client environment variables are not used.
 
 - SMTP must use TLS or STARTTLS with TLS 1.2+. Test the connection before saving.
-- Enter the client ID and secret for Google, OneDrive Personal, Dropbox, and HiDrive in the admin area.
+- Enter the client ID and secret for Google, OneDrive (shared with SharePoint), Dropbox, Box, and HiDrive in the admin area.
 - The OAuth redirect URI is fixed: `<scheme>://<host>/api/oauth/callback`. Copy exactly the displayed value to the provider console.

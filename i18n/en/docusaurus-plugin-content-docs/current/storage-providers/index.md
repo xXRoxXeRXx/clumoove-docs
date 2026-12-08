@@ -6,7 +6,7 @@ sidebar_position: 1
 
 # Supported storage providers
 
-Clumoove supports 17 selected cloud, object, and network storage providers. Providers are explicitly allow-listed; unsupported provider values are rejected.
+Clumoove supports 19 selected cloud, object, and network storage providers. Providers are explicitly allow-listed; unsupported provider values are rejected.
 
 | Provider | Authentication | Resources | Integrity verification |
 |---|---|---|---|
@@ -18,7 +18,9 @@ Clumoove supports 17 selected cloud, object, and network storage providers. Prov
 | Generic WebDAV | user/password | files | size |
 | Dropbox | OAuth 2.0 | files | Dropbox Content Hash |
 | Google Drive | OAuth 2.0 | files, calendars, contacts | MD5 |
-| OneDrive Personal | OAuth 2.0 | files | QuickXor |
+| OneDrive (Personal & Business) | OAuth 2.0 | files; calendars & contacts (Outlook, source only) | QuickXor (with size fallback) |
+| Microsoft SharePoint | OAuth 2.0 (via OneDrive app) | files (document libraries) | QuickXor (with size fallback) |
+| Box | OAuth 2.0 | files | SHA-1 |
 | STRATO HiDrive | OAuth 2.0 | files | HiDrive `chash` |
 | S3-compatible | access key + secret key | files | size |
 | SMB/CIFS | user/password | files | size |
@@ -32,7 +34,7 @@ Clumoove supports 17 selected cloud, object, and network storage providers. Prov
 
 - User-configured web providers (Nextcloud, OpenCloud, WebDAV, Immich, Seafile, and a custom S3 endpoint) require HTTPS. Plain HTTP and certificate bypasses are unavailable.
 - Loopback and link-local destinations are always blocked. `MIGRATION_BLOCK_PRIVATE=1` also blocks private RFC1918/ULA networks.
-- `OVERWRITE` is not atomic on S3, Seafile, and Koofr. Immich uses only its native duplicate detection (`SKIP`) and supports neither overwrite nor rename.
+- `OVERWRITE` is not atomic on S3, Seafile, Koofr, and Box (Box uploads a new version directly to the existing file ID instead). Immich uses only its native duplicate detection (`SKIP`) and supports neither overwrite nor rename.
 - Immich cannot be used for sync, backup, or as a restore target. Local Storage is a per-user server sandbox; mutations are unavailable on Windows.
 
 Select a provider in the navigation for setup instructions and its special requirements.

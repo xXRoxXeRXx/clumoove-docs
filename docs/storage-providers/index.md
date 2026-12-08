@@ -6,7 +6,7 @@ sidebar_position: 1
 
 # Unterstützte Speicheranbieter
 
-Clumoove unterstützt 17 ausgewählte Cloud-, Objekt- und Netzwerkspeicher. Alle Anbieter sind fest freigegeben; nicht unterstützte Anbieterbezeichnungen werden abgewiesen.
+Clumoove unterstützt 19 ausgewählte Cloud-, Objekt- und Netzwerkspeicher. Alle Anbieter sind fest freigegeben; nicht unterstützte Anbieterbezeichnungen werden abgewiesen.
 
 | Anbieter | Anmeldung | Ressourcen | Integritätsprüfung |
 |---|---|---|---|
@@ -18,7 +18,9 @@ Clumoove unterstützt 17 ausgewählte Cloud-, Objekt- und Netzwerkspeicher. Alle
 | Generisches WebDAV | Benutzer/Passwort | Dateien | Größe |
 | Dropbox | OAuth 2.0 | Dateien | Dropbox Content Hash |
 | Google Drive | OAuth 2.0 | Dateien, Kalender, Kontakte | MD5 |
-| OneDrive Personal | OAuth 2.0 | Dateien | QuickXor |
+| OneDrive (Personal & Business) | OAuth 2.0 | Dateien; Kalender & Kontakte (Outlook, nur Quelle) | QuickXor (mit Größen-Fallback) |
+| Microsoft SharePoint | OAuth 2.0 (über OneDrive-App) | Dateien (Dokumentbibliotheken) | QuickXor (mit Größen-Fallback) |
+| Box | OAuth 2.0 | Dateien | SHA-1 |
 | STRATO HiDrive | OAuth 2.0 | Dateien | HiDrive-`chash` |
 | S3-kompatibel | Access Key + Secret Key | Dateien | Größe |
 | SMB/CIFS | Benutzer/Passwort | Dateien | Größe |
@@ -32,7 +34,7 @@ Clumoove unterstützt 17 ausgewählte Cloud-, Objekt- und Netzwerkspeicher. Alle
 
 - Benutzerdefinierte Web-Anbieter (Nextcloud, OpenCloud, WebDAV, Immich, Seafile und ein eigener S3-Endpunkt) benötigen HTTPS. Klartext-HTTP und Zertifikatsumgehungen sind nicht verfügbar.
 - Loopback- und Link-Local-Ziele werden immer blockiert. `MIGRATION_BLOCK_PRIVATE=1` blockiert zusätzlich private RFC1918-/ULA-Netze.
-- `OVERWRITE` ist bei S3, Seafile und Koofr nicht atomar. Immich verwendet ausschließlich seine native Duplikaterkennung (`SKIP`) und unterstützt weder Überschreiben noch Umbenennen.
+- `OVERWRITE` ist bei S3, Seafile, Koofr und Box nicht atomar (Box lädt stattdessen direkt eine neue Dateiversion auf die bestehende Datei-ID hoch). Immich verwendet ausschließlich seine native Duplikaterkennung (`SKIP`) und unterstützt weder Überschreiben noch Umbenennen.
 - Immich ist nicht für Syncs, Backups oder Wiederherstellungsziele verfügbar. Local Storage ist ein pro Benutzer isolierter Server-Sandboxspeicher; Veränderungen sind unter Windows nicht verfügbar.
 
 Wähle in der Navigation einen Anbieter für die jeweilige Einrichtung und besondere Anforderungen.

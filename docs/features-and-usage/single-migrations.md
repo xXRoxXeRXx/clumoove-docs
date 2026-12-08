@@ -6,7 +6,7 @@ sidebar_position: 1
 
 # Einmalige Migrationen durchführen
 
-Eine Migration überträgt einmalig ausgewählte Dateien und Ordner. Nextcloud und Google Drive können zusätzlich Kalender und Kontakte übertragen. Immich unterstützt ausschließlich Dateien und nur bei einmaligen Migrationen.
+Eine Migration überträgt einmalig ausgewählte Dateien und Ordner. Nextcloud und Google Drive können zusätzlich Kalender und Kontakte übertragen; Microsoft OneDrive unterstützt Outlook-Kalender und -Kontakte als Quelle bei einmaligen Migrationen. Immich unterstützt ausschließlich Dateien und nur bei einmaligen Migrationen.
 
 ## Migration einrichten
 

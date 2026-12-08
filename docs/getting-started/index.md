@@ -9,7 +9,7 @@ sidebar_position: 1
 Clumoove ist eine selbstgehostete Plattform für einmalige Migrationen, wiederkehrende Datei-Synchronisationen und versionierte Backups. Alle Jobs und gespeicherten Verbindungen gehören genau einem Benutzerkonto.
 
 :::tip Was Clumoove abdeckt
-- 17 Speicheranbieter für Dateien; Nextcloud und Google Drive zusätzlich für Kalender und Kontakte
+- 19 Speicheranbieter für Dateien; Nextcloud und Google Drive zusätzlich für Kalender und Kontakte sowie Microsoft OneDrive als Quelle für Outlook-Kalender und -Kontakte
 - einmalige oder zeitgesteuerte Migrationen, ein- und zweiseitige Sync-Jobs sowie geplante Snapshots
 - verschlüsselte Verbindungsprofile, ein profilgebundener Dateimanager und Live-Fortschritt
 - Prüfsummenvergleich, Größen-Fallback und exportierbare CSV-Berichte

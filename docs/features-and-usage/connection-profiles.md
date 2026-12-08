@@ -18,6 +18,6 @@ Clumoove speichert Geheimnisse AES-256-GCM-verschlüsselt. Listenansichten zeige
 
 ## OAuth-Verbindungen und Änderungen
 
-Google, OneDrive Personal, Dropbox und HiDrive werden über den OAuth-Dialog verbunden. Der Administrator muss den jeweiligen OAuth-Client zuvor unter **Administration → System** einrichten. Clumoove erneuert gültige Refresh-Tokens automatisch vor Ablauf; wenn ein Anbieter die Berechtigung widerruft, autorisiere die Verbindung erneut.
+Google, Microsoft OneDrive, Microsoft SharePoint, Dropbox, Box und HiDrive werden über den OAuth-Dialog verbunden. Der Administrator muss den jeweiligen OAuth-Client zuvor unter **Administration → System** einrichten (SharePoint nutzt dabei die OneDrive-App mit). Clumoove erneuert gültige Refresh-Tokens automatisch vor Ablauf; wenn ein Anbieter die Berechtigung widerruft, autorisiere die Verbindung erneut.
 
 Ein bestehendes Profil darfst du bearbeiten, testen oder löschen. Historische und bereits angelegte Jobs bewahren ihre verschlüsselte Zugangsdatenkopie, sodass das Entfernen eines Profils sie nicht rückwirkend unbrauchbar macht.
