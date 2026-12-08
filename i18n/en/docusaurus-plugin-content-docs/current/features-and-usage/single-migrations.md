@@ -6,7 +6,7 @@ sidebar_position: 1
 
 # Run a one-time migration
 
-A migration transfers selected files and folders once. Nextcloud and Google Drive can additionally transfer calendars and contacts, and Microsoft OneDrive supports Outlook calendars and contacts as a source for one-time migrations. Immich supports files only and only in one-time migrations.
+A migration transfers selected files and folders once. Nextcloud and Google Drive can additionally transfer calendars and contacts, and OneDrive Personal and Microsoft 365 support Outlook calendars and contacts as a source for one-time migrations. Immich supports files only and only in one-time migrations.
 
 ## Configure a migration
 

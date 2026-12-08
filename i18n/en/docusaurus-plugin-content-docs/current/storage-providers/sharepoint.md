@@ -1,7 +1,7 @@
 ---
 id: sharepoint
 title: Microsoft SharePoint
-sidebar_position: 5
+sidebar_position: 6
 ---
 
 # Microsoft SharePoint
@@ -9,12 +9,12 @@ sidebar_position: 5
 Clumoove supports Microsoft 365 SharePoint Online document libraries through the Microsoft Graph API (`/v1.0/drives/{library-id}`). SharePoint works with one-time migrations, recurring synchronizations, snapshot backups (including restores via `RangeDownloader`), and the Cloud File Manager.
 
 :::info Scope
-SharePoint supports files only (`files`) inside document libraries. Outlook calendars and contacts are provided via [Microsoft OneDrive](./onedrive.md) (source only).
+SharePoint supports files only (`files`) inside document libraries. For OneDrive for Business and Outlook calendars and contacts (source only), use [Microsoft 365 (OneDrive & Outlook)](./microsoft-365.md).
 :::
 
 ## Configure the Microsoft Entra app
 
-SharePoint **automatically reuses the existing OneDrive OAuth client credentials** configured under **Administration → System → OAuth providers → OneDrive**. No second app registration or extra environment variable is needed.
+SharePoint **automatically reuses the existing Microsoft OAuth client credentials** configured under **Administration → System → OAuth providers → Microsoft (OneDrive & Microsoft 365)**. No second app registration or extra environment variable is needed.
 
 Verify the following settings on your Microsoft Entra app registration:
 

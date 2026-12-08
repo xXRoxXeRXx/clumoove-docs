@@ -18,8 +18,9 @@ Clumoove supports 19 selected cloud, object, and network storage providers. Prov
 | Generic WebDAV | user/password | files | size |
 | Dropbox | OAuth 2.0 | files | Dropbox Content Hash |
 | Google Drive | OAuth 2.0 | files, calendars, contacts | MD5 |
-| OneDrive (Personal & Business) | OAuth 2.0 | files; calendars & contacts (Outlook, source only) | QuickXor (with size fallback) |
-| Microsoft SharePoint | OAuth 2.0 (via OneDrive app) | files (document libraries) | QuickXor (with size fallback) |
+| OneDrive Personal | OAuth 2.0 | files; Outlook.com calendars & contacts (source only) | QuickXor (with size fallback) |
+| Microsoft 365 (OneDrive & Outlook) | OAuth 2.0 (shared Microsoft app) | files (OneDrive for Business); Outlook calendars & contacts (source only) | QuickXor (with size fallback) |
+| Microsoft SharePoint | OAuth 2.0 (shared Microsoft app) | files (document libraries) | QuickXor (with size fallback) |
 | Box | OAuth 2.0 | files | SHA-1 |
 | STRATO HiDrive | OAuth 2.0 | files | HiDrive `chash` |
 | S3-compatible | access key + secret key | files | size |

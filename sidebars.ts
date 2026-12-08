@@ -23,6 +23,7 @@ const sidebars: SidebarsConfig = {
         'storage-providers/opencloud',
         'storage-providers/google-drive',
         'storage-providers/onedrive',
+        'storage-providers/microsoft-365',
         'storage-providers/sharepoint',
         'storage-providers/dropbox',
         'storage-providers/box',
