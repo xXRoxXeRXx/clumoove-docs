@@ -19,6 +19,9 @@ const config: Config = {
 
   url: 'https://clumoove.com',
   baseUrl: '/docs/',
+  // Every page is emitted as <path>/index.html and linked with a trailing slash, so sitemap
+  // URLs resolve directly instead of through a 301.
+  trailingSlash: true,
 
   organizationName: 'xXRoxXeRXx',
   projectName: 'clumoove-docs',
@@ -47,6 +50,10 @@ const config: Config = {
           routeBasePath: '/',
         },
         blog: false,
+        sitemap: {
+          // The local search page has no indexable content of its own.
+          ignorePatterns: ['/docs/search/**', '/docs/en/search/**'],
+        },
         theme: {
           customCss: './src/css/custom.css',
         },
