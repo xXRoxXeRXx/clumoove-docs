@@ -51,8 +51,9 @@ const config: Config = {
         },
         blog: false,
         sitemap: {
-          // The local search page has no indexable content of its own.
-          ignorePatterns: ['/docs/search/**', '/docs/en/search/**'],
+          // The local search page has no indexable content of its own, and the docs home
+          // is only a redirect to the getting-started page (301 in nginx.conf).
+          ignorePatterns: ['/docs/search/**', '/docs/en/search/**', '/docs/', '/docs/en/'],
         },
         theme: {
           customCss: './src/css/custom.css',
