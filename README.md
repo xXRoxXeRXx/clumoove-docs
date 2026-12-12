@@ -3,7 +3,7 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 [![Docusaurus 3](https://img.shields.io/badge/Docusaurus-v3-blue.svg)](https://docusaurus.io/)
 [![Docker](https://img.shields.io/badge/Docker-Ready-blue?logo=docker)](https://www.docker.com/)
-[![i18n](https://img.shields.io/badge/i18n-DE%20%7C%20EN-green.svg)](https://docs.clumoove.com)
+[![i18n](https://img.shields.io/badge/i18n-DE%20%7C%20EN-green.svg)](https://clumoove.com/docs/)
 
 Official user documentation and manual for [Clumoove](https://github.com/xXRoxXeRXx/clumoove) — the self-hosted open-source cloud migration, synchronization, and backup platform.
 
@@ -11,7 +11,7 @@ Official user documentation and manual for [Clumoove](https://github.com/xXRoxXe
 
 ## 📖 Overview
 
-This repository contains the full Docusaurus 3 source code for the public Clumoove User Documentation (`https://docs.clumoove.com`).
+This repository contains the full Docusaurus 3 source code for the public Clumoove User Documentation (`https://clumoove.com/docs/`).
 
 ### Features
 - **Dual Language Support (i18n)**: Native German (`de`) and English (`en`) documentation pages.
@@ -98,7 +98,7 @@ Start container:
 docker compose up -d docs
 ```
 
-The documentation is served by Nginx on port **8002** (or behind a reverse proxy routing `docs.clumoove.com`).
+The documentation is served by Nginx on port **8002** (or behind a reverse proxy routing `clumoove.com/docs/`).
 
 ---
 
